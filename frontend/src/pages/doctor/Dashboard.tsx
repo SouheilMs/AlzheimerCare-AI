@@ -67,8 +67,7 @@ export const DoctorDashboard = () => {
 
       {isError && <WidgetError message={error.message} onRetry={() => void refetch()} />}
 
-      <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-        {isLoading && Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-32 w-full rounded-2xl" />)}
+<div data-testid="doctor-stats" className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">        {isLoading && Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-32 w-full rounded-2xl" />)}
         {!isLoading && data?.metrics.map((metric: any, index: number) => (
           <StatCard key={metric.id} icon={statIcons[index % 4]} label={metric.label} value={metric.value} change={metric.change} index={index} />
         ))}
@@ -123,8 +122,7 @@ export const DoctorDashboard = () => {
         </div>
 
         {/* Patients nécessitant une attention */}
-        <Card className="2xl:col-span-2 rounded-3xl border-none shadow-sm animate-in fade-in slide-in-from-bottom-4 duration-700 delay-300">
-          <div className="flex items-center justify-between mb-4">
+<Card data-testid="doctor-patients" className="2xl:col-span-2 rounded-3xl border-none shadow-sm animate-in fade-in slide-in-from-bottom-4 duration-700 delay-300">          <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2">
               <AlertCircle size={18} className="text-rose-500" /> Patients nécessitant une attention
             </h2>
