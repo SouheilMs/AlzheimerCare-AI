@@ -20,4 +20,14 @@ describe('Role-based route guards', () => {
 
     expect(await screen.findByText(/connexion alzheimercare ai/i)).toBeInTheDocument()
   })
+
+  it('redirects doctors and admins away from patient games', async () => {
+    renderWithProviders(<App />, '/patient/games', mockUsers.doctor)
+    expect(await screen.findByText(/403 - access denied/i)).toBeInTheDocument()
+  })
+
+  it('redirects admins away from patient games', async () => {
+    renderWithProviders(<App />, '/patient/games', mockUsers.admin)
+    expect(await screen.findByText(/403 - access denied/i)).toBeInTheDocument()
+  })
 })

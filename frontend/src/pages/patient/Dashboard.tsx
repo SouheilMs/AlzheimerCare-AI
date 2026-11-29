@@ -5,13 +5,22 @@ import { chartColors } from '../../styles/tokens'
 import { Badge, Button, Card, EmptyState, Skeleton, WidgetError } from '../../components/ui'
 import { PageHero } from '../../components/ui/PageHero'
 import { usePatientDashboard } from '../../hooks/usePatientDashboard'
+import { useGameProgress } from '../../hooks/useGameProgress'
 import { useAuth } from '../../contexts/AuthContext'
 import { formatDate } from '../../lib/format'
+import { Link } from 'react-router-dom'
 import '../../components/doctor/mri/mri.css'
 
 export const PatientDashboard = () => {
   const { user } = useAuth()
   const { data, isLoading, isError, error, refetch } = usePatientDashboard()
+  const gameProgress = useGameProgress()
+  const gameNames = {
+    memory_pairs: 'Paires de cartes',
+    sequence_recall: 'Rappel de séquence',
+    word_recall: 'Rappel de mots',
+  } as const
+  const difficultyNames = { easy: 'Facile', medium: 'Moyen', hard: 'Difficile' } as const
 
   return (
     <AppShell>
@@ -38,8 +47,8 @@ export const PatientDashboard = () => {
           </span>
         </button>
 
-        <button
-          type="button"
+        <Link
+          to="/patient/games"
           className="mri-fade-up flex items-center gap-4 rounded-2xl p-5 text-left text-white shadow-soft transition hover:-translate-y-1"
           style={{ background: 'linear-gradient(135deg, #0d9488, #14b8a6)', ['--d' as string]: '80ms' }}
         >
@@ -50,10 +59,10 @@ export const PatientDashboard = () => {
             <span className="block text-base font-semibold">Jouer maintenant</span>
             <span className="block text-xs text-white/80">Stimulez votre mémoire</span>
           </span>
-        </button>
+        </Link>
 
-        <button
-          type="button"
+        <Link
+          to="/patient/progress"
           className="mri-fade-up flex items-center gap-4 rounded-2xl border bg-surface p-5 text-left shadow-soft transition hover:-translate-y-1"
           style={{ ['--d' as string]: '160ms' }}
         >
@@ -64,7 +73,7 @@ export const PatientDashboard = () => {
             <span className="block text-base font-semibold text-text">Voir mon évolution</span>
             <span className="block text-xs text-text-muted">Suivez vos progrès</span>
           </span>
-        </button>
+        </Link>
       </div>
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
@@ -116,11 +125,20 @@ export const PatientDashboard = () => {
         </Card>
 
         <Card title="Mes jeux cognitifs" data-testid="patient-games">
-          {isLoading && <Skeleton className="h-36 w-full" />}
-          {!isLoading && data && data.cognitiveGames.length === 0 && (
-            <EmptyState title="Aucun jeu pour le moment" description="Nous préparons de nouvelles activités." />
-          )}
-          {!isLoading && data && data.cognitiveGames.length > 0 && (
+          {gameProgress.isLoading && <Skeleton className="h-36 w-full" />}
+          {!gameProgress.isLoading && gameProgress.data?.games.length ? (
+            <ul className="space-y-3">
+              {gameProgress.data.games.map((game) => (
+                <li key={game.game_type} className="rounded-xl bg-surface-soft p-3">
+                  <p className="text-sm font-semibold text-text">{gameNames[game.game_type]}</p>
+                  <p className="text-xs text-text-muted">
+                    {game.sessions} partie{game.sessions === 1 ? '' : 's'} •{' '}
+                    {difficultyNames[gameProgress.data?.suggested_difficulty[game.game_type] ?? 'easy']}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          ) : !gameProgress.isLoading && data && data.cognitiveGames.length > 0 ? (
             <ul className="space-y-3">
               {data.cognitiveGames.map((game) => (
                 <li key={game.id} className="rounded-xl bg-surface-soft p-3">
@@ -131,7 +149,14 @@ export const PatientDashboard = () => {
                 </li>
               ))}
             </ul>
+          ) : (
+            !gameProgress.isLoading && (
+              <EmptyState title="Aucun jeu pour le moment" description="Nous préparons de nouvelles activités." />
+            )
           )}
+          <Link className="mt-4 inline-block text-sm font-semibold text-brand-blue" to="/patient/games">
+            Découvrir les jeux
+          </Link>
         </Card>
 
         <Card title="Mon prochain rendez-vous" data-testid="patient-appointments">

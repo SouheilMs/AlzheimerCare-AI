@@ -125,6 +125,7 @@ REST_FRAMEWORK = {
         "anon": "60/minute",
         "user": "120/minute",
         "auth": "20/minute",
+        "games": "60/minute",
     },
 }
 
