@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Menu, Leaf, Brain } from 'lucide-react'
+import { ChevronLeft, Menu, Leaf, Brain } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import type { UserRole } from '../../types'

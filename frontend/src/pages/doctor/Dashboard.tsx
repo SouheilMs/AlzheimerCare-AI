@@ -1,9 +1,8 @@
-import { Activity, CalendarCheck, FileClock, Stethoscope, UsersRound, Sparkles, AlertCircle, TrendingUp, ChevronRight } from 'lucide-react'
+import { Activity, CalendarCheck, FileClock, Stethoscope, UsersRound, Sparkles, AlertCircle, TrendingUp } from 'lucide-react'
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, CartesianGrid } from 'recharts'
 import { AppShell } from '../../components/layout/AppShell'
-import { Badge, Card, EmptyState, Skeleton, WidgetError, Button } from '../../components/ui'
+import { Badge, Card, Skeleton, WidgetError, Button } from '../../components/ui'
 import { Avatar } from '../../components/ui/Avatar'
-import { PageHero } from '../../components/ui/PageHero'
 import { delayStyle, useCountUp } from '../../components/doctor/mri/motion'
 import '../../components/doctor/mri/mri.css'
 import { useAuth } from '../../contexts/AuthContext'
@@ -149,7 +148,7 @@ export const DoctorDashboard = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {data.patientsNeedingAttention.map((patient: any, i: number) => (
+                  {data.patientsNeedingAttention.map((patient: any) => (
                     <tr key={patient.id} className="group border-b border-slate-50 transition-colors hover:bg-slate-50/80">
                       <td className="py-3 px-2">
                         <div className="flex items-center gap-3">
@@ -189,7 +188,7 @@ export const DoctorDashboard = () => {
           )}
           {!isLoading && data && data.consultations.length > 0 && (
             <div className="space-y-4">
-              {data.consultations.map((consultation: any, i: number) => (
+              {data.consultations.map((consultation: any) => (
                 <div key={consultation.id} className="bg-white p-4 rounded-2xl shadow-sm border border-blue-50/50 transition-transform hover:scale-[1.02]">
                   <div className="flex items-center gap-3 mb-4">
                     <Avatar name={consultation.patientName} size={40} />

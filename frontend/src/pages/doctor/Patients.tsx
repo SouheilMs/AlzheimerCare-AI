@@ -50,9 +50,12 @@ export const DoctorPatients = () => {
             style={{ animationDelay: `${index * 100}ms` }}
           >
             {/* En-tête de la carte */}
+                       {/* En-tête de la carte */}
             <div className="flex items-start justify-between gap-3 mb-5">
               <div className="flex items-center gap-3 min-w-0">
-                <Avatar name={p.email} size={48} className="ring-2 ring-blue-50 shrink-0" />
+                <div className="ring-2 ring-blue-50 rounded-full shrink-0">
+                  <Avatar name={p.email} size={48} />
+                </div>
                 <div className="min-w-0">
                   <p className="truncate font-bold text-slate-800">{p.pseudonym}</p>
                   <p className="truncate text-xs text-slate-500">{p.email}</p>
