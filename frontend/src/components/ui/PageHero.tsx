@@ -1,30 +1,39 @@
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-interface PageHeroProps {
+interface Props {
   icon: LucideIcon
   title: string
   subtitle?: string
   right?: ReactNode
 }
 
-export const PageHero = ({ icon: Icon, title, subtitle, right }: PageHeroProps) => (
-  <section className="relative mb-8 overflow-hidden rounded-3xl bg-gradient-to-r from-blue-50/80 via-white to-teal-50/50 p-6 md:p-8 shadow-sm border border-slate-100 animate-in fade-in slide-in-from-top-4 duration-500">
-    <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-      <div className="flex items-center gap-5">
-        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#1fa2a6] text-white shadow-md">
-          <Icon size={28} />
-        </div>
-        <div>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-slate-800 tracking-tight">{title}</h1>
-          {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
-        </div>
+export const PageHero = ({ icon: Icon, title, subtitle, right }: Props) => (
+  <section
+    className="mri-fade-up relative mb-5 flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-2xl border px-6 py-6 shadow-soft"
+    style={{ background: 'linear-gradient(110deg, #eff6ff 0%, #f0fdfa 55%, #ffffff 100%)' }}
+  >
+    <div
+      className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full blur-2xl"
+      style={{ background: 'rgba(147, 197, 253, 0.45)' }}
+    />
+    <div
+      className="pointer-events-none absolute -bottom-12 left-1/3 h-36 w-36 rounded-full blur-2xl"
+      style={{ background: 'rgba(94, 234, 212, 0.4)' }}
+    />
+
+    <div className="relative flex items-center gap-4">
+      <div
+        className="mri-float flex h-16 w-16 items-center justify-center rounded-2xl text-white shadow-md"
+        style={{ background: 'linear-gradient(135deg, #60a5fa, #14b8a6)' }}
+      >
+        <Icon size={30} />
       </div>
-      {right && <div className="shrink-0">{right}</div>}
+      <div>
+        <h1 className="text-3xl font-bold text-text">{title}</h1>
+        {subtitle && <p className="mt-1 text-sm text-text-muted">{subtitle}</p>}
+      </div>
     </div>
-    
-    {/* Formes décoratives de fond */}
-    <div className="absolute top-0 right-0 -mr-8 -mt-8 h-32 w-32 rounded-full bg-blue-100 opacity-60 blur-2xl pointer-events-none"></div>
-    <div className="absolute bottom-0 right-1/4 h-24 w-24 rounded-full bg-teal-100 opacity-60 blur-xl pointer-events-none"></div>
+    {right && <div className="relative">{right}</div>}
   </section>
 )
