@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Menu } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Menu, Leaf, Brain } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import type { UserRole } from '../../types'
@@ -32,46 +32,66 @@ export const Sidebar = ({ role, navItems }: SidebarProps) => {
 
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-20 w-72 border-r bg-sidebar px-5 py-6 shadow-soft transition-transform lg:translate-x-0',
+          'fixed inset-y-0 left-0 z-20 flex w-[280px] flex-col border-r border-slate-100 bg-white px-4 py-6 shadow-sm transition-transform lg:translate-x-0',
           mobileOpen ? 'translate-x-0' : '-translate-x-full',
         )}
       >
-        <div className="mb-8 flex items-center gap-2 text-brand-blue">
-          <div className="rounded-md bg-brand-blue p-2 text-white">
-            <ChevronRight size={16} aria-hidden="true" />
+        {/* Logo avec icône Cerveau (comme sur la maquette) */}
+        <div className="mb-8 flex items-center gap-3 px-2">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+            <Brain size={24} />
           </div>
           <div>
-            <p className="text-sm font-semibold text-text">AlzheimerCare AI</p>
-            <p className="text-xs text-text-muted">
-              {role === 'patient' ? 'Espace patient' : role === 'doctor' ? 'Espace médecin' : 'Espace admin'}
+            <p className="text-lg font-bold text-slate-800">AlzheimerCare AI</p>
+            <p className="text-[11px] font-medium text-slate-500">
+              {role === 'patient' ? "L'IA au service d'une mémoire plus sereine" : role === 'doctor' ? 'Avancer ensemble, pour des jours plus sereins' : 'Espace admin'}
             </p>
           </div>
         </div>
 
-        <nav aria-label="Primary navigation" className="space-y-1">
+        {/* Navigation */}
+        <nav aria-label="Primary navigation" className="flex-1 space-y-1.5">
           {navItems.map((item) => (
             <NavLink
               key={item.label}
               to={item.to}
               className={({ isActive }) =>
                 cn(
-                  'focus-ring flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-text-muted',
-                  isActive && 'bg-brand-blue-soft text-brand-blue',
+                  'group flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition-all duration-300 hover:translate-x-1',
+                  isActive 
+                    ? 'bg-blue-50 text-blue-700 shadow-sm' 
+                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                 )
               }
               onClick={() => setMobileOpen(false)}
             >
-              <span aria-hidden="true">{item.icon}</span>
+              <span className="transition-transform duration-300 group-hover:scale-110">
+                {item.icon}
+              </span>
               {item.label}
             </NavLink>
           ))}
         </nav>
+
+        {/* Encart décoratif en bas */}
+        <div className="mt-auto rounded-2xl bg-[#f0fdfa] p-5 text-center relative overflow-hidden">
+          <div className="absolute -right-4 -top-4 text-teal-100 opacity-50 animate-soft-bounce">
+            <Leaf size={80} />
+          </div>
+          <div className="relative z-10">
+            <p className="text-sm font-bold text-teal-900 mb-2">
+              {role === 'doctor' ? 'Une aide clinique intelligente au quotidien' : 'Ensemble pour une meilleure prise en charge'}
+            </p>
+            <p className="text-xs text-teal-700">Technologie • Humanité • Impact</p>
+          </div>
+        </div>
       </aside>
+      
       {mobileOpen && (
         <button
           type="button"
           aria-label="Close navigation overlay"
-          className="fixed inset-0 z-10 bg-text/20 lg:hidden"
+          className="fixed inset-0 z-10 bg-slate-900/20 backdrop-blur-sm lg:hidden"
           onClick={() => setMobileOpen(false)}
         />
       )}

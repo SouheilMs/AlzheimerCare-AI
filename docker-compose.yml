@@ -124,8 +124,11 @@ services:
   stt:
     container_name: Alzheimers-STT
     build: ./stt-service
+    restart: unless-stopped
     environment:
-      WHISPER_MODEL: base
+      WHISPER_MODEL: large-v3
+      WHISPER_LANGUAGE: ar
+      WHISPER_PROMPT: "0"
     volumes:
       - whisper_cache:/root/.cache/huggingface
       - ./stt-service/debug:/app/debug
@@ -140,7 +143,7 @@ services:
       LIVEKIT_URL: ws://livekit:7880
       STT_URL: http://stt:8002
       BACKEND_URL: http://backend:8000
-      VOICE_THRESHOLD: "80"
+      VOICE_THRESHOLD: "300"
     ports:
       - "3101:3001"
     depends_on:

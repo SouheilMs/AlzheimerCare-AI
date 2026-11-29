@@ -1,6 +1,8 @@
 import hmac
 import threading
 
+from django.db import transaction
+
 from django.conf import settings
 from django.db.models import F, TextField, Value
 from django.db.models.functions import Concat
@@ -108,6 +110,7 @@ class JoinConsultationView(APIView):
         )
 
 
+
 class EndConsultationView(APIView):
     """POST /api/consultations/<appointment_id>/end/ : réservé au médecin."""
 
@@ -121,9 +124,9 @@ class EndConsultationView(APIView):
         if consultation.status != Consultation.Status.ENDED:
             consultation.status = Consultation.Status.ENDED
             consultation.ended_at = timezone.now()
-            consultation.save(update_fields=["status", "ended_at"])
-            threading.Thread(target=build_report, args=(consultation.pk,), daemon=True).start()
-        return Response({"status": consultation.status})
+            consultation.report_status = Consultation.ReportStatus.GENERATING
+            consultation.save(update_fields=["status", "ended_at", "report_status"])
+        return Response({"status": consultation.status, "report_status": consultation.report_status})
 
 
 class AgentSegmentView(APIView):
@@ -148,13 +151,45 @@ class AgentSegmentView(APIView):
         if not text:
             return Response({"detail": "Texte vide"}, status=status.HTTP_400_BAD_REQUEST)
 
-        line = f"[{speaker}] {text}\n"
-        Consultation.objects.filter(pk=consultation.pk).update(
-            transcript=Concat(F("transcript"), Value(line), output_field=TextField())
-        )
+        low_confidence = bool(request.data.get("low_confidence", False))
+        at = str(request.data.get("started_at") or timezone.now().isoformat())
+
+        # verrou : deux segments (médecin/patient) peuvent arriver en même temps
+        with transaction.atomic():
+            c = Consultation.objects.select_for_update().get(pk=consultation.pk)
+            segments = list(c.segments or [])
+            segments.append(
+                {
+                    "speaker": speaker,
+                    "text": text,
+                    "at": at,
+                    "low_confidence": low_confidence,
+                    "avg_logprob": request.data.get("avg_logprob"),
+                }
+            )
+            segments.sort(key=lambda s: s.get("at", ""))
+            c.segments = segments
+            mark = " (?)" if low_confidence else ""
+            c.transcript = (c.transcript or "") + f"[{speaker}] {text}{mark}\n"
+            c.save(update_fields=["segments", "transcript"])
         return Response({"ok": True})
 
+class AgentRoomFinishedView(APIView):
+    """POST /api/consultations/internal/room-finished/ : l'agent dit qu'il a fini d'écouter."""
 
+    authentication_classes = []
+    permission_classes = []
+    throttle_classes = []
+
+    def post(self, request):
+        secret = request.headers.get("X-Agent-Secret", "")
+        expected = settings.AGENT_SHARED_SECRET
+        if not expected or not hmac.compare_digest(secret, expected):
+            return Response({"detail": "Refusé"}, status=status.HTTP_403_FORBIDDEN)
+
+        consultation = get_object_or_404(Consultation, room_name=request.data.get("room"))
+        threading.Thread(target=build_report, args=(consultation.pk,), daemon=True).start()
+        return Response({"ok": True})
 class ConsultationReportView(APIView):
     """GET : lire la fiche. PATCH : la modifier. POST : la valider. Réservé au médecin."""
 
@@ -179,6 +214,8 @@ class ConsultationReportView(APIView):
                 "status": c.status,
                 "summary": c.summary,
                 "transcript": c.transcript,
+                "segments": c.segments,
+                "report_status": c.report_status,
                 "validated_at": c.report_validated_at.isoformat() if c.report_validated_at else None,
             }
         )
