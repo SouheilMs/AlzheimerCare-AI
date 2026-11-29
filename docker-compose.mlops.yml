@@ -17,7 +17,7 @@ services:
 
   n8n:
     container_name: Alzheimers-n8n
-    image: docker.n8n.io/n8nio/n8n:latest # épinglez une version précise avant la soutenance
+    image: docker.n8n.io/n8nio/n8n:latest 
     environment:
       GENERIC_TIMEZONE: Africa/Tunis
       TZ: Africa/Tunis

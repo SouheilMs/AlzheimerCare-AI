@@ -30,7 +30,19 @@ const COLUMNS: Array<{ key: ListKey; label: string; icon: LucideIcon; color: str
 ]
 
 const ALL_LISTS: ListKey[] = ['symptomes', 'resultats_discutes', 'actions_proposees', 'points_incertains', 'mots_cles']
+const asList = (v: unknown): string[] => {
+  if (Array.isArray(v)) return v.filter((x): x is string => typeof x === 'string')
+  if (typeof v === 'string' && v.trim()) return [v]
+  return []
+}
 
+const normalize = (s: ConsultationSummary): ConsultationSummary => {
+  const copy: ConsultationSummary = { ...s }
+  for (const k of ALL_LISTS) {
+    copy[k] = asList(s[k])
+  }
+  return copy
+}
 const fmt = (iso: string | null) =>
   iso
     ? new Intl.DateTimeFormat('fr-FR', {
@@ -87,7 +99,7 @@ export const ConsultationReport = () => {
   const [draft, setDraft] = useState<ConsultationSummary>({})
   const [tab, setTab] = useState<'traduction' | 'transcription'>('traduction')
 
-  const summary = data?.summary ?? {}
+  const summary = normalize(data?.summary ?? {})
   const ready = Object.keys(summary).length > 0
 
   const startEdit = () => {

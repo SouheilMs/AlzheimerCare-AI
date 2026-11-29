@@ -5,11 +5,17 @@ import express from 'express'
 const STT_URL = process.env.STT_URL ?? 'http://localhost:8002'
 const BACKEND_URL = process.env.BACKEND_URL ?? 'http://localhost:8000'
 const AGENT_SECRET = process.env.AGENT_SHARED_SECRET ?? ''
-const THRESHOLD = Number(process.env.VOICE_THRESHOLD ?? 400)
 const PORT = Number(process.env.PORT ?? 3001)
-const SILENCE_MS = 1500
+
+// --- Détection de voix ---
+// VOICE_THRESHOLD = seuil MINIMUM (plancher). Le seuil réel s'adapte au bruit de chaque participant.
+const MIN_THRESHOLD = Number(process.env.VOICE_THRESHOLD ?? 150)
+const NOISE_FACTOR = 2.5 // seuil = bruit de fond x 2.5
+const STOP_RATIO = 0.7 // une fois la voix commencée, on tolère un volume plus bas (hystérésis)
+const SILENCE_MS = 1200
 const MAX_SEGMENT_MS = 25_000
-const MIN_SPEECH_MS = 600
+const MIN_SPEECH_MS = 400
+const PRE_ROLL_MS = 400
 
 const active = new Set() // salles où l'agent est déjà présent
 
@@ -43,37 +49,70 @@ const toWav = (samples, sampleRate, channels) => {
   return Buffer.concat([h, data])
 }
 
-// File d'attente : les segments sont traités un par un
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+
+const withRetry = async (fn, tries = 3) => {
+  for (let i = 0; i < tries; i++) {
+    try {
+      return await fn()
+    } catch (e) {
+      if (i === tries - 1) throw e
+      await sleep(1000 * (i + 1))
+    }
+  }
+}
+
+// File d'attente : les segments sont traités un par un (l'ordre est conservé)
 let queue = Promise.resolve()
 const enqueue = (job) => {
   queue = queue.then(job).catch((e) => console.error('Erreur :', e.message, e.cause))
 }
 
-const sendSegment = async (roomName, speaker, wav) => {
-  const form = new FormData()
-  form.append('file', new Blob([wav], { type: 'audio/wav' }), 'segment.wav')
-  form.append('speaker', speaker)
-
-  const r = await fetch(`${STT_URL}/transcribe`, { method: 'POST', body: form })
-  if (!r.ok) throw new Error(`Transcription refusée (${r.status})`)
-  const { text, language } = await r.json()
-  if (!text) return
-
-  console.log(`[${speaker}] (${language}) ${text}`)
-
-  const saved = await fetch(`${BACKEND_URL}/api/consultations/internal/segments/`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-Agent-Secret': AGENT_SECRET },
-    body: JSON.stringify({ room: roomName, speaker, text, language }),
+const sendSegment = async (roomName, speaker, wav, startedAt) => {
+  const result = await withRetry(async () => {
+    const form = new FormData()
+    form.append('file', new Blob([wav], { type: 'audio/wav' }), 'segment.wav')
+    form.append('speaker', speaker)
+    form.append('language', 'ar')    
+    const r = await fetch(`${STT_URL}/transcribe`, {
+      method: 'POST',
+      body: form,
+      signal: AbortSignal.timeout(120_000),
+    })
+    if (!r.ok) throw new Error(`Transcription refusée (${r.status})`)
+    return r.json()
   })
-  if (!saved.ok) console.error(`Django a refusé le texte (${saved.status})`)
+
+  const { text, language, low_confidence, avg_logprob, reason } = result
+  if (!text) {
+    console.log(`[${speaker}] segment ignoré (${reason ?? 'vide'})`)
+    return
+  }
+  console.log(`[${speaker}] (${language}${low_confidence ? ', douteux' : ''}) ${text}`)
+
+  await withRetry(async () => {
+    const saved = await fetch(`${BACKEND_URL}/api/consultations/internal/segments/`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Agent-Secret': AGENT_SECRET },
+      body: JSON.stringify({
+        room: roomName,
+        speaker,
+        text,
+        language,
+        low_confidence: Boolean(low_confidence),
+        avg_logprob,
+        started_at: startedAt,
+      }),
+    })
+    if (!saved.ok) throw new Error(`Django a refusé le texte (${saved.status})`)
+  })
 }
 
 // Termine le segment en cours et l'envoie à la transcription
 const flush = (state, roomName, speaker) => {
   const enoughSpeech = state.speechMs >= MIN_SPEECH_MS
   const chunks = state.chunks
-  const { sampleRate, channels } = state
+  const { sampleRate, channels, startedAt } = state
   state.chunks = []
   state.totalMs = 0
   state.speechMs = 0
@@ -89,16 +128,23 @@ const flush = (state, roomName, speaker) => {
     offset += c.length
   }
   const wav = toWav(all, sampleRate, channels)
-  enqueue(() => sendSegment(roomName, speaker, wav))
+  enqueue(() => sendSegment(roomName, speaker, wav, startedAt))
 }
 
 const listen = async (track, participant, roomName) => {
   const speaker = participant.identity.split('-')[0] // "doctor" ou "patient"
-  const state = { chunks: [], totalMs: 0, speechMs: 0, silenceMs: 0, speaking: false, sampleRate: 16000, channels: 1 }
+  const state = {
+    chunks: [], totalMs: 0, speechMs: 0, silenceMs: 0,
+    speaking: false, sampleRate: 16000, channels: 1, startedAt: null,
+  }
   console.log("J'écoute :", participant.identity)
-  const preRoll = [] // derniers 400 ms avant la voix
-  const PRE_ROLL_MS = 400
+
+  const preRoll = []
   let preRollMs = 0
+  let noise = null // bruit de fond estimé pour CE participant
+  let maxRms = 0
+  let sinceLog = 0
+
   const stream = new AudioStream(track, 16000, 1)
   let first = true
   for await (const frame of stream) {
@@ -116,9 +162,27 @@ const listen = async (track, participant, roomName) => {
     const ms = (n / frame.channels / frame.sampleRate) * 1000
     const copy = Int16Array.from(frame.data)
 
-    if (rms > THRESHOLD) {
+    const base = Math.max(MIN_THRESHOLD, (noise ?? 0) * NOISE_FACTOR)
+    const threshold = state.speaking ? base * STOP_RATIO : base
+    const isVoice = rms > threshold
+
+    // On n'apprend le bruit de fond que pendant les moments sans voix
+    if (!isVoice && !state.speaking) {
+      noise = noise === null ? rms : noise * 0.98 + rms * 0.02
+    }
+
+    // Journal de diagnostic toutes les ~5 s : te dit si le micro du patient est trop faible
+    maxRms = Math.max(maxRms, rms)
+    sinceLog += ms
+    if (sinceLog >= 5000) {
+      console.log(`[${speaker}] rms max=${maxRms.toFixed(0)} bruit=${(noise ?? 0).toFixed(0)} seuil=${base.toFixed(0)}`)
+      maxRms = 0
+      sinceLog = 0
+    }
+
+    if (isVoice) {
       if (!state.speaking) {
-        // la voix commence : on récupère le tampon d'avant
+        state.startedAt = new Date().toISOString()
         for (const c of preRoll) state.chunks.push(c)
         preRoll.length = 0
         preRollMs = 0
@@ -164,7 +228,19 @@ const joinRoom = async (roomName) => {
       setTimeout(async () => {
         if (room.remoteParticipants.size > 0) return // quelqu'un est revenu
         console.log('Salle vide : le robot sort de', roomName)
-        await queue // laisse finir les transcriptions en cours
+                await queue // laisse finir les transcriptions en cours
+        try {
+          await withRetry(async () => {
+            const r = await fetch(`${BACKEND_URL}/api/consultations/internal/room-finished/`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'X-Agent-Secret': AGENT_SECRET },
+              body: JSON.stringify({ room: roomName }),
+            })
+            if (!r.ok) throw new Error(`Django a refusé (${r.status})`)
+          })
+        } catch (e) {
+          console.error('Impossible de lancer le rapport :', e.message)
+        }
         await room.disconnect()
       }, 2000)
     }
