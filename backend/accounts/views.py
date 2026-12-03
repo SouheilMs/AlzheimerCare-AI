@@ -14,6 +14,7 @@ from accounts.serializers import (
     AuthMeSerializer,
     AdminResetPasswordSerializer
 )
+from accounts.services import audit_self_profile_read, serialize_self_profile, update_self_profile
 from audit_logs.services import create_audit_entry
 from services.keycloak_admin import KeycloakAdminClient, KeycloakAdminError
 
@@ -28,6 +29,27 @@ class MeView(APIView):
     def get(self, request):
         serializer = AuthMeSerializer(request.user)
         return Response(serializer.data)
+
+
+class SelfProfileView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth"
+
+    def get(self, request):
+        data = serialize_self_profile(request.user)
+        audit_self_profile_read(user=request.user, request=request)
+        return Response(data)
+
+    def patch(self, request):
+        try:
+            data = update_self_profile(user=request.user, data=request.data, request=request)
+        except KeycloakAdminError:
+            return Response(
+                {"detail": "Unable to synchronize profile with identity provider"},
+                status=status.HTTP_502_BAD_GATEWAY,
+            )
+        return Response(data)
 
 
 class AdminUsersView(APIView):

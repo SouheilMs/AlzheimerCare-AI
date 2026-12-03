@@ -1,6 +1,6 @@
 import { Bell, Search } from 'lucide-react'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import type { NotificationItem } from '../../api/notificationsApi'
 import {
   useMarkAllNotificationsRead,
@@ -12,10 +12,11 @@ import { Avatar, Button } from '../ui'
 
 interface TopbarProps {
   name: string
+  profileLink: string
   onLogout: () => void
 }
 
-export const Topbar = ({ name, onLogout }: TopbarProps) => {
+export const Topbar = ({ name, profileLink, onLogout }: TopbarProps) => {
   const [open, setOpen] = useState(false)
   const navigate = useNavigate()
   const { data } = useNotifications()
@@ -101,10 +102,14 @@ export const Topbar = ({ name, onLogout }: TopbarProps) => {
           )}
         </div>
 
-        <div className="flex items-center gap-2 rounded-md bg-page px-2 py-1.5">
+        <Link
+          to={profileLink}
+          aria-label="Ouvrir mon profil"
+          className="focus-ring flex items-center gap-2 rounded-md bg-page px-2 py-1.5"
+        >
           <Avatar name={name} />
           <span className="hidden text-sm font-medium text-text sm:block">{name}</span>
-        </div>
+        </Link>
         <Button variant="secondary" onClick={onLogout}>
           Déconnexion
         </Button>

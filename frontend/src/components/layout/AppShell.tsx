@@ -8,6 +8,7 @@ import {
   LineChart,
   Stethoscope,
   Users,
+  UserRound,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useAuth } from '../../contexts/AuthContext'
@@ -34,6 +35,7 @@ const navByRole: Record<
     { label: 'Jeux cognitifs', to: '/patient/games', icon: <Gamepad2 size={16} /> },
     { label: 'Ma progression', to: '/patient/progress', icon: <LineChart size={16} /> },
     { label: 'Appointments', to: '/patient/appointments', icon: <CalendarCheck size={16} /> },
+    { label: 'Profil', to: '/patient/profile', icon: <UserRound size={16} /> },
   ],
   doctor: [
     { label: 'Dashboard', to: '/doctor/dashboard', icon: <LayoutDashboard size={16} /> },
@@ -43,10 +45,12 @@ const navByRole: Record<
     { label: 'Medical reports', to: '/doctor/reports', icon: <FileText size={16} /> },
     { label: 'IRM patients', to: '/doctor/mri', icon: <Brain size={16} /> },
     { label: 'Appointments', to: '/doctor/appointments', icon: <CalendarCheck size={16} /> },
+    { label: 'Profil', to: '/doctor/profile', icon: <UserRound size={16} /> },
   ],
   admin: [
     { label: 'Dashboard', to: '/admin/dashboard', icon: <LayoutDashboard size={16} /> },
     { label: 'Users', to: '/admin/users', icon: <Users size={16} /> },
+    { label: 'Profil', to: '/admin/profile', icon: <UserRound size={16} /> },
   ],
 }
 
@@ -61,7 +65,7 @@ export const AppShell = ({ children }: AppShellProps) => {
     <div className="min-h-screen bg-page">
       <Sidebar role={user.role} navItems={navByRole[user.role]} />
       <main className="px-4 pb-8 pt-20 lg:ml-72 lg:px-7 lg:pt-6">
-        <Topbar name={user.fullName} onLogout={logout} />
+        <Topbar name={user.fullName} profileLink={`/${user.role}/profile`} onLogout={logout} />
         {children}
       </main>
     </div>

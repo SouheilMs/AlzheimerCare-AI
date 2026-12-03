@@ -1,7 +1,9 @@
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
-from accounts.models import UserRole
+from accounts.models import AdminProfile, UserRole
+from doctors.models import DoctorProfile
+from patients.models import PatientProfile
 
 User = get_user_model()
 
@@ -43,3 +45,66 @@ class AdminToggleUserSerializer(serializers.Serializer):
 
 class AdminResetPasswordSerializer(serializers.Serializer):
     temporary_password = serializers.CharField(required=False, write_only=True, min_length=12)
+
+
+class SelfProfileSerializer(serializers.ModelSerializer):
+    email = serializers.EmailField(source="user.email", read_only=True)
+    first_name = serializers.CharField(source="user.first_name", max_length=150, required=False)
+    last_name = serializers.CharField(source="user.last_name", max_length=150, required=False)
+    role = serializers.CharField(source="user.role", read_only=True)
+
+    def validate(self, attrs: dict) -> dict:
+        forbidden_fields = {"email", "role", "keycloak_id", "pseudonym", "license_number"}
+        read_only_fields = set(self.Meta.read_only_fields)
+        supplied_fields = set(self.initial_data)
+        forbidden = supplied_fields & (forbidden_fields | read_only_fields)
+        unsupported = supplied_fields - set(self.fields)
+        errors = {field: "Ce champ ne peut pas être modifié." for field in forbidden}
+        errors.update({field: "Ce champ n'est pas modifiable pour ce profil." for field in unsupported})
+        if errors:
+            raise serializers.ValidationError(errors)
+        return attrs
+
+
+class PatientProfileSelfSerializer(SelfProfileSerializer):
+    class Meta:
+        model = PatientProfile
+        fields = [
+            "email",
+            "first_name",
+            "last_name",
+            "role",
+            "pseudonym",
+            "birth_date",
+            "phone",
+            "address",
+            "emergency_contact_name",
+            "emergency_contact_phone",
+            "preferred_language",
+        ]
+        # Hypothèse : la date de naissance est gérée par le personnel, pas modifiée ici.
+        read_only_fields = ["email", "role", "pseudonym", "birth_date"]
+
+
+class DoctorProfileSelfSerializer(SelfProfileSerializer):
+    class Meta:
+        model = DoctorProfile
+        fields = [
+            "email",
+            "first_name",
+            "last_name",
+            "role",
+            "specialty",
+            "license_number",
+            "phone",
+            "bio",
+            "availability",
+        ]
+        read_only_fields = ["email", "role", "license_number"]
+
+
+class AdminProfileSelfSerializer(SelfProfileSerializer):
+    class Meta:
+        model = AdminProfile
+        fields = ["email", "first_name", "last_name", "role", "phone", "department"]
+        read_only_fields = ["email", "role"]

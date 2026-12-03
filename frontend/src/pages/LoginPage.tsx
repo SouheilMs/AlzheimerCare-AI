@@ -1,6 +1,6 @@
 import { LogIn } from 'lucide-react'
 import { useEffect, useRef } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Navigate, useLocation } from 'react-router-dom'
 import { Button, Card } from '../components/ui'
 import { useAuth } from '../contexts/AuthContext'
 
@@ -9,15 +9,17 @@ const forgotPasswordUrl = import.meta.env.VITE_KEYCLOAK_FORGOT_PASSWORD_URL ?? '
 
 export const LoginPage = () => {
   const { isAuthenticated, user, login, logout, authError } = useAuth()
+  const location = useLocation()
+  const loggedOut = new URLSearchParams(location.search).get('loggedOut') === 'true'
   const autoLoginStarted = useRef(false)
 
   useEffect(() => {
-    if (isAuthenticated || authError || autoLoginStarted.current) {
+    if (isAuthenticated || authError || loggedOut || autoLoginStarted.current) {
       return
     }
     autoLoginStarted.current = true
     void login()
-  }, [isAuthenticated, authError, login])
+  }, [authError, isAuthenticated, loggedOut, login])
 
   if (isAuthenticated && user) {
     return <Navigate to={`/${user.role}/dashboard`} replace />
@@ -28,6 +30,11 @@ export const LoginPage = () => {
       <Card className="w-full max-w-md" title="Connexion AlzheimerCare AI">
         <p className="mb-5 text-sm text-text-muted">Authentification sécurisée via Keycloak.</p>
 
+        {loggedOut && (
+          <p className="mb-4 text-sm text-text-muted" role="status">
+            Vous êtes déconnecté. Connectez-vous à nouveau pour continuer.
+          </p>
+        )}
         {authError === 'init-failed' && (
           <p className="mb-4 text-sm text-brand-rose" role="alert">
             Impossible de joindre le service d’authentification. Vérifiez que Keycloak est démarré, puis réessayez.

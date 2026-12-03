@@ -1,5 +1,6 @@
 from django.contrib.auth.base_user import BaseUserManager
 from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin
+from django.conf import settings
 from django.db import models
 
 
@@ -48,3 +49,17 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     def __str__(self) -> str:
         return self.email
+
+
+class AdminProfile(models.Model):
+    # Hypothèse : les informations d'un administrateur sont distinctes des données cliniques.
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="admin_profile",
+    )
+    phone = models.CharField(max_length=32, blank=True)
+    department = models.CharField(max_length=120, blank=True)
+
+    def __str__(self) -> str:
+        return f"AdminProfile<{self.user.email}>"

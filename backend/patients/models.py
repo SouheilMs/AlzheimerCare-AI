@@ -12,6 +12,15 @@ class PatientProfile(models.Model):
     )
     birth_date = models.DateField(null=True, blank=True)
     pseudonym = models.CharField(max_length=64, unique=True)
+    phone = models.CharField(max_length=32, blank=True)
+    address = models.CharField(max_length=255, blank=True)
+    emergency_contact_name = models.CharField(max_length=150, blank=True)
+    emergency_contact_phone = models.CharField(max_length=32, blank=True)
+    preferred_language = models.CharField(
+        max_length=2,
+        choices=[("fr", "Français"), ("en", "English"), ("ar", "العربية")],
+        default="fr",
+    )
 
     def __str__(self) -> str:
         return f"PatientProfile<{self.user.email}>"

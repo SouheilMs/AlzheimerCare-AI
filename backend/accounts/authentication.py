@@ -139,6 +139,10 @@ class KeycloakAuthentication(authentication.BaseAuthentication):
                     user=user,
                     defaults={"license_number": f"TMP-{uuid.uuid4().hex[:10]}"},
                 )
+            if user.role == UserRole.ADMIN:
+                from accounts.models import AdminProfile
+
+                AdminProfile.objects.get_or_create(user=user)
             if created:
                 create_audit_entry(
                     user=user,

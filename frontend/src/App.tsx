@@ -17,6 +17,7 @@ import { ConsultationRoom } from './pages/consultation/ConsultationRoom'
 import { ConsultationReport } from './pages/consultation/ConsultationReport'
 import { Games } from './pages/patient/Games'
 import { Progress } from './pages/patient/Progress'
+import { ProfilePage } from './pages/ProfilePage'
 
 function App() {
   return (
@@ -31,6 +32,14 @@ function App() {
         element={
           <ProtectedRoute allowedRoles={['patient']}>
             <PatientDashboard />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/patient/profile"
+        element={
+          <ProtectedRoute allowedRoles={['patient']}>
+            <ProfilePage />
           </ProtectedRoute>
         }
       />
@@ -72,6 +81,14 @@ function App() {
         element={
           <ProtectedRoute allowedRoles={['doctor']}>
             <DoctorDashboard />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/doctor/profile"
+        element={
+          <ProtectedRoute allowedRoles={['doctor']}>
+            <ProfilePage />
           </ProtectedRoute>
         }
       />
@@ -129,6 +146,14 @@ function App() {
         element={
           <ProtectedRoute allowedRoles={['admin']}>
             <PlaceholderPage title="Admin dashboard" />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/profile"
+        element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <ProfilePage />
           </ProtectedRoute>
         }
       />
