@@ -6,6 +6,7 @@ import { Badge, Button, Card, EmptyState, Skeleton, WidgetError } from '../../co
 import { PageHero } from '../../components/ui/PageHero'
 import { usePatientDashboard } from '../../hooks/usePatientDashboard'
 import { useGameProgress } from '../../hooks/useGameProgress'
+import type { GameType } from '../../types'
 import { useAuth } from '../../contexts/AuthContext'
 import { formatDate } from '../../lib/format'
 import { Link } from 'react-router-dom'
@@ -15,11 +16,13 @@ export const PatientDashboard = () => {
   const { user } = useAuth()
   const { data, isLoading, isError, error, refetch } = usePatientDashboard()
   const gameProgress = useGameProgress()
-  const gameNames = {
+  const gameNames: Record<GameType, string> = {
     memory_pairs: 'Paires de cartes',
     sequence_recall: 'Rappel de séquence',
     word_recall: 'Rappel de mots',
-  } as const
+    sudoku: 'Sudoku',
+    personal_questionnaire: 'Questionnaire d’orientation personnelle',
+  }
   const difficultyNames = { easy: 'Facile', medium: 'Moyen', hard: 'Difficile' } as const
 
   return (
@@ -42,8 +45,8 @@ export const PatientDashboard = () => {
             <ClipboardList size={24} />
           </span>
           <span>
-            <span className="block text-base font-semibold">Commencer un test</span>
-            <span className="block text-xs text-white/80">Évaluez vos capacités cognitives</span>
+            <span className="block text-base font-semibold">Commencer une activité</span>
+            <span className="block text-xs text-white/80">Des activités de mémoire, à votre rythme</span>
           </span>
         </button>
 

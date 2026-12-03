@@ -30,9 +30,9 @@ const navByRole: Record<
    patient: [
     { label: 'Dashboard', to: '/patient/dashboard', icon: <LayoutDashboard size={16} /> },
     { label: 'Mes IRM', to: '/patient/mri', icon: <Brain size={16} /> },
-    { label: 'My tests', to: '/patient/tests', icon: <Activity size={16} /> },
-    { label: 'Cognitive games', to: '/patient/games', icon: <Gamepad2 size={16} /> },
-    { label: 'My progress', to: '/patient/progress', icon: <LineChart size={16} /> },
+    { label: 'Mes activités', to: '/patient/tests', icon: <Activity size={16} /> },
+    { label: 'Jeux cognitifs', to: '/patient/games', icon: <Gamepad2 size={16} /> },
+    { label: 'Ma progression', to: '/patient/progress', icon: <LineChart size={16} /> },
     { label: 'Appointments', to: '/patient/appointments', icon: <CalendarCheck size={16} /> },
   ],
   doctor: [

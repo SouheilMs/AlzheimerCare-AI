@@ -13,6 +13,7 @@ import {
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { AnalysisLoader } from '../../components/doctor/mri/AnalysisLoader'
+import { GameProgressPanel } from '../../components/doctor/GameProgressPanel'
 import { AnimatedBar } from '../../components/doctor/mri/AnimatedBar'
 import { AnimatedRiskRing } from '../../components/doctor/mri/AnimatedRiskRing'
 import { delayStyle, useCountUp } from '../../components/doctor/mri/motion'
@@ -29,6 +30,7 @@ import { formatDate } from '../../lib/format'
 import { usePatientConsultations } from '../../hooks/useConsultation'
 import { PageHero } from '../../components/ui/PageHero'
 import { Avatar } from '../../components/ui/Avatar'
+import { ReferenceProfileForm } from '../../components/games/ReferenceProfileForm'
 const statusTone = { pending: 'amber', analyzing: 'blue', done: 'teal', failed: 'rose' } as const
 const statusLabel = { pending: 'En attente', analyzing: 'Analyse en cours', done: 'Analysée', failed: 'Échec' } as const
 
@@ -98,6 +100,13 @@ export const DoctorPatientDetail = () => {
           </div>
         }
       />
+
+      <div className="mb-4 grid gap-4 xl:grid-cols-2">
+        <GameProgressPanel patientId={patientId} />
+        <Card title="Profil de référence">
+          <ReferenceProfileForm patientId={patientId} />
+        </Card>
+      </div>
 
       {/* 🧠 Bloc analyse */}
       <section

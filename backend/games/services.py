@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from statistics import mean
 from typing import Literal, Mapping
@@ -16,6 +16,8 @@ _RESULT_KEYS: dict[str, tuple[str, str]] = {
     GameType.MEMORY_PAIRS: ("pairs_found", "pairs_total"),
     GameType.SEQUENCE_RECALL: ("sequence_recalled", "sequence_length"),
     GameType.WORD_RECALL: ("words_recalled", "words_total"),
+    GameType.SUDOKU: ("succeeded", "total"),
+    GameType.PERSONAL_QUESTIONNAIRE: ("succeeded", "total"),
 }
 _DIFFICULTY_MULTIPLIERS = {
     Difficulty.EASY: 1.0,
@@ -30,6 +32,7 @@ class ScoreBreakdown:
     accuracy: float
     items_succeeded: int
     items_total: int
+    category_results: Mapping[str, object] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -60,6 +63,7 @@ class GameProgress:
     weekly: list[WeeklyPoint]
     trend: Trend
     difficulties: list[DifficultyProgress]
+    category_summary: dict[str, dict[str, int]] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -103,7 +107,12 @@ def compute_score(game_type: str, difficulty: str, raw_result: Mapping[str, obje
     accuracy = succeeded / total
     error_penalty = min(errors * 2, 30)
     target_duration = total * 10
-    time_bonus = max(0.0, 10.0 * (1 - duration_seconds / target_duration))
+    time_bonus = (
+        0.0
+        if game_type == GameType.PERSONAL_QUESTIONNAIRE
+        or (game_type == GameType.SUDOKU and difficulty == Difficulty.EASY)
+        else max(0.0, 10.0 * (1 - duration_seconds / target_duration))
+    )
     adjusted = (accuracy * 100 - error_penalty + time_bonus) * _DIFFICULTY_MULTIPLIERS[difficulty]
     return ScoreBreakdown(
         score=max(0, min(100, round(adjusted))),
@@ -198,7 +207,11 @@ def get_progress(
 ) -> ProgressSummary:
     now = timezone.now()
     sessions = list(
-        GameSession.objects.filter(patient=patient, played_at__gte=now - timedelta(days=period_days))
+        GameSession.objects.filter(
+            patient=patient,
+            completed=True,
+            played_at__gte=now - timedelta(days=period_days),
+        )
         .order_by("-played_at")
     )
     game_types = [game_type] if game_type else [choice.value for choice in GameType]
@@ -224,6 +237,18 @@ def get_progress(
                     trend=d_trend,
                 )
             )
+        category_summary: dict[str, dict[str, int]] = {}
+        for session in game_sessions:
+            categories = session.raw_result.get("categories", {})
+            if not isinstance(categories, dict):
+                continue
+            for category, values in categories.items():
+                if not isinstance(values, dict):
+                    continue
+                totals = category_summary.setdefault(category, {})
+                for result, category_count in values.items():
+                    if result in ("correct", "partial", "incorrect", "passed") and type(category_count) is int:
+                        totals[result] = totals.get(result, 0) + category_count
         games.append(
             GameProgress(
                 game_type=selected_type,
@@ -234,6 +259,7 @@ def get_progress(
                 weekly=weekly,
                 trend=trend,
                 difficulties=difficulties,
+                category_summary=category_summary,
             )
         )
     return ProgressSummary(period_days=period_days, games=games)
@@ -241,7 +267,7 @@ def get_progress(
 
 def suggest_next_difficulty(patient: PatientProfile, game_type: str) -> str:
     recent = list(
-        GameSession.objects.filter(patient=patient, game_type=game_type)
+        GameSession.objects.filter(patient=patient, game_type=game_type, completed=True)
         .order_by("-played_at")[:3]
     )
     if not recent:

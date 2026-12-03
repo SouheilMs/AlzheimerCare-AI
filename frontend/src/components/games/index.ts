@@ -1,3 +1,6 @@
 export * from './MemoryPairsGame'
 export * from './SequenceRecallGame'
 export * from './WordRecallGame'
+export * from './QuestionnaireGame'
+export * from './SudokuGame'
+export * from './ReferenceProfileForm'

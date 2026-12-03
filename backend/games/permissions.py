@@ -1,4 +1,5 @@
 from rest_framework.permissions import BasePermission
+from rest_framework.exceptions import PermissionDenied
 
 from accounts.models import UserRole
 from audit_logs.services import create_audit_entry
@@ -8,7 +9,9 @@ from patients.permissions import IsAssignedDoctor, IsPatientSelf
 
 class IsGamePatient(BasePermission):
     def has_permission(self, request, view) -> bool:
-        allowed = bool(request.user.is_authenticated and request.user.role == UserRole.PATIENT)
+        if not request.user.is_authenticated:
+            raise PermissionDenied()
+        allowed = request.user.role == UserRole.PATIENT
         if not allowed and request.user.is_authenticated:
             create_audit_entry(
                 user=request.user,

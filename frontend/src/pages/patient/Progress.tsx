@@ -12,6 +12,8 @@ const gameLabels: Record<GameType, string> = {
   memory_pairs: 'Paires de cartes',
   sequence_recall: 'Rappel de séquence',
   word_recall: 'Rappel de mots',
+  sudoku: 'Sudoku',
+  personal_questionnaire: 'Questionnaire d’orientation personnelle',
 }
 const difficultyLabels: Record<Difficulty, string> = {
   easy: 'Facile',
@@ -27,6 +29,8 @@ const lineColors: Record<GameType, string> = {
   memory_pairs: chartColors.memory,
   sequence_recall: chartColors.attention,
   word_recall: chartColors.regularity,
+  sudoku: chartColors.memory,
+  personal_questionnaire: chartColors.attention,
 }
 
 export const Progress = () => {
@@ -48,6 +52,7 @@ export const Progress = () => {
         last_session: selected?.last_session ?? null,
         weekly: selected?.weekly ?? [],
         trend: selected?.trend ?? 'stable',
+        category_summary: game.category_summary ?? {},
       }
     })
   }, [difficulty, query.data])

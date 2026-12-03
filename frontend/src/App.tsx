@@ -38,7 +38,7 @@ function App() {
         path="/patient/tests"
         element={
           <ProtectedRoute allowedRoles={['patient']}>
-            <PlaceholderPage title="My tests" />
+            <PlaceholderPage title="Mes activités" />
           </ProtectedRoute>
         }
       />

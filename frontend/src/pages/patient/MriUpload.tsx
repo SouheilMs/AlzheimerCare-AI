@@ -17,14 +17,14 @@ const statusTone = {
   pending: 'amber',
   analyzing: 'blue',
   done: 'teal',
-  failed: 'rose',
+  failed: 'amber',
 } as const
 
 const statusLabel = {
   pending: 'En attente',
   analyzing: 'Analyse en cours',
   done: 'Analysée',
-  failed: 'Échec',
+  failed: 'À vérifier avec votre médecin',
 } as const
 
 export const MriUpload = () => {

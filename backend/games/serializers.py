@@ -34,6 +34,10 @@ class GameSessionCreateSerializer(serializers.Serializer):
 
     def validate(self, attrs):
         raw_result = attrs["raw_result"]
+        if attrs["game_type"] not in _ITEM_TOTALS:
+            raise serializers.ValidationError(
+                {"game_type": "Use the dedicated submission endpoint for this game."}
+            )
         success_key, total_key = _RESULT_FIELDS[attrs["game_type"]]
         required_fields = {success_key, total_key, "errors", "duration_seconds"}
         if set(raw_result) != required_fields:
@@ -112,6 +116,11 @@ class GameProgressSerializer(serializers.Serializer):
     weekly = WeeklyPointSerializer(many=True)
     trend = serializers.ChoiceField(choices=("improving", "stable", "declining"))
     difficulties = DifficultyProgressSerializer(many=True)
+    category_summary = serializers.DictField(
+        child=serializers.DictField(child=serializers.IntegerField()),
+        required=False,
+        default=dict,
+    )
 
 
 class ProgressSummarySerializer(serializers.Serializer):
