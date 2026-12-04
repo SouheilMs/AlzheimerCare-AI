@@ -44,14 +44,6 @@ function App() {
         }
       />
       <Route
-        path="/patient/tests"
-        element={
-          <ProtectedRoute allowedRoles={['patient']}>
-            <PlaceholderPage title="Mes activités" />
-          </ProtectedRoute>
-        }
-      />
-      <Route
         path="/patient/games"
         element={
           <ProtectedRoute allowedRoles={['patient']}>
@@ -116,22 +108,8 @@ function App() {
            </ProtectedRoute>
          }
        />
-      <Route
-        path="/doctor/consultations"
-        element={
-          <ProtectedRoute allowedRoles={['doctor']}>
-            <PlaceholderPage title="Consultations" />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/doctor/predictions"
-        element={
-          <ProtectedRoute allowedRoles={['doctor']}>
-            <PlaceholderPage title="AI predictions" />
-          </ProtectedRoute>
-        }
-      />
+
+     
       <Route
         path="/doctor/reports"
         element={

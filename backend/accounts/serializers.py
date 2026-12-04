@@ -4,7 +4,7 @@ from rest_framework import serializers
 from accounts.models import AdminProfile, UserRole
 from doctors.models import DoctorProfile
 from patients.models import PatientProfile
-
+from django.utils import timezone
 User = get_user_model()
 
 
@@ -83,8 +83,12 @@ class PatientProfileSelfSerializer(SelfProfileSerializer):
             "preferred_language",
         ]
         # Hypothèse : la date de naissance est gérée par le personnel, pas modifiée ici.
-        read_only_fields = ["email", "role", "pseudonym", "birth_date"]
+        read_only_fields = ["email", "role", "pseudonym"]
 
+    def validate_birth_date(self, value):
+        if value and value > timezone.localdate():
+            raise serializers.ValidationError("La date de naissance ne peut pas être dans le futur.")
+        return value
 
 class DoctorProfileSelfSerializer(SelfProfileSerializer):
     class Meta:

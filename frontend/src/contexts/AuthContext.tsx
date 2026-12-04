@@ -19,14 +19,29 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null)
 
+// Retire de l'URL les paramètres OAuth déjà consommés (code à usage unique)
+const cleanOAuthParams = () => {
+  const params = new URLSearchParams(window.location.search)
+  ;['code', 'state', 'session_state', 'iss', 'error', 'error_description'].forEach((k) => params.delete(k))
+  const query = params.toString()
+  window.history.replaceState({}, document.title, window.location.pathname + (query ? `?${query}` : ''))
+}
+
 let initPromise: Promise<boolean> | null = null
 const initKeycloak = () => {
-  initPromise ??= keycloak.init({
-    onLoad: 'check-sso',
-    pkceMethod: 'S256',
-    checkLoginIframe: false,
-    silentCheckSsoRedirectUri: `${window.location.origin}/silent-check-sso.html`,
-  })
+  initPromise ??= keycloak
+    .init({
+      onLoad: 'check-sso',
+      pkceMethod: 'S256',
+      checkLoginIframe: false,
+      silentCheckSsoRedirectUri: `${window.location.origin}/silent-check-sso.html`,
+    })
+    .catch((error) => {
+      // Code déjà utilisé ou état périmé (400) : on nettoie l'URL et on reste déconnecté
+      console.warn('Keycloak init failed, continuing unauthenticated', error)
+      cleanOAuthParams()
+      return false
+    })
   return initPromise
 }
 
@@ -85,18 +100,19 @@ export const AuthProvider = ({
     if (disableKeycloak) {
       return
     }
-  
+
     await keycloak.login({ redirectUri: `${window.location.origin}/` })
   }, [disableKeycloak])
 
   const logout = useCallback(async () => {
-    if (disableKeycloak) {
-      setUser(null)
-      return
-    }
-    await keycloak.logout({ redirectUri: `${window.location.origin}/login?loggedOut=true` })
+  if (disableKeycloak) {
     setUser(null)
-  }, [disableKeycloak])
+    return
+  }
+  // Pas de setUser(null) ici : le navigateur part vers Keycloak, et vider l'état
+  // maintenant déclencherait une redirection vers /login qui vous reconnecterait.
+  await keycloak.logout({ redirectUri: `${window.location.origin}/login?loggedOut=true` })
+}, [disableKeycloak])
 
   const updateUser = useCallback((updates: Partial<Pick<AuthUser, 'fullName'>>) => {
     setUser((current) => (current ? { ...current, ...updates } : current))
@@ -111,7 +127,6 @@ export const AuthProvider = ({
       return keycloak.token ?? null
     } catch {
       setSessionExpired(true)
-      setUser(null)
       await keycloak.logout({ redirectUri: `${window.location.origin}/session-expired` })
       return null
     }

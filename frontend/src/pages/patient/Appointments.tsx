@@ -9,7 +9,7 @@ import { AppShell } from '../../components/layout/AppShell'
 import { Badge, Button, Card, EmptyState, Skeleton, WidgetError } from '../../components/ui'
 import { PageHero } from '../../components/ui/PageHero'
 import { useMyAppointments } from '../../hooks/useAppointments'
-
+import { AppointmentCalendar, type CalendarItem } from '../../components/appointments/AppointmentCalendar'
 const when = (iso: string) =>
   new Intl.DateTimeFormat('fr-FR', {
     weekday: 'long',
@@ -25,7 +25,15 @@ export const PatientAppointments = () => {
   // La notification « rendez-vous recommandé » ouvre directement le calendrier (?book=1)
   const [open, setOpen] = useState(params.get('book') === '1')
   const { data = [], isLoading, isError, error, refetch } = useMyAppointments()
-
+  const calendarItems: CalendarItem[] = data.map((a) => ({
+    id: a.id,
+    starts_at: a.starts_at,
+    ends_at: a.ends_at,
+    title: a.title,
+    person: a.doctor_email,
+    mode: a.mode,
+    status: a.status,
+  }))
   const close = () => {
     setOpen(false)
     if (params.has('book') || params.has('scan')) {
@@ -52,42 +60,21 @@ export const PatientAppointments = () => {
 
       {isError && <WidgetError message={error.message} onRetry={() => void refetch()} />}
       {isLoading && <Skeleton className="h-32 w-full" />}
-      {!isLoading && !isError && data.length === 0 && (
-        <EmptyState
-          title="Aucun rendez-vous à venir"
-          description="Prenez rendez-vous avec votre médecin : les créneaux les plus proches vous sont proposés."
+      {!isLoading && !isError && (
+        <AppointmentCalendar
+          items={calendarItems}
+          personLabel="Médecin"
+          renderActions={(a) => (
+            <JoinConsultationButton
+              appointmentId={a.id}
+              mode={a.mode}
+              startsAt={a.starts_at}
+              endsAt={a.ends_at}
+              status={a.status}
+            />
+          )}
         />
       )}
-
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {data.map((a, index) => (
-          <div key={a.id} className="mri-fade-up" style={delayStyle(index * 80)}>
-            <Card title={a.title}>
-              <p className="flex items-center gap-2 text-sm font-semibold capitalize text-text">
-                <CalendarCheck size={16} className="text-brand-blue" />
-                {when(a.starts_at)}
-              </p>
-              <p className="mt-1 text-sm text-text-muted">Médecin : {a.doctor_email}</p>
-              <div className="mt-3 flex gap-2">
-                <Badge tone="teal">Confirmé</Badge>
-                <Badge tone="blue">
-                  {a.mode === 'video' ? <Video size={12} className="mr-1 inline" /> : null}
-                  {a.mode === 'video' ? 'Visio' : 'Au cabinet'}
-                </Badge>
-              </div>
-              <div className="mt-3">
-                <JoinConsultationButton
-                  appointmentId={a.id}
-                  mode={a.mode}
-                  startsAt={a.starts_at}
-                  endsAt={a.ends_at}
-                  status={a.status}
-                />
-              </div>
-            </Card>
-          </div>
-        ))}
-      </div>
 
       {open && <BookingDialog onClose={close} />}
     </AppShell>

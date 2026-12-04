@@ -1,13 +1,13 @@
 from __future__ import annotations
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
-from django.db.models import Avg, OuterRef, QuerySet, Subquery
-from django.db.models.functions import TruncMonth
+from django.db.models import Avg, Count, OuterRef, QuerySet, Subquery
+from django.db.models.functions import TruncMonth, TruncWeek
 from django.utils import timezone
 from appointments.models import Appointment
 from cognitive_tests.models import CognitiveTest
 from doctors.models import DoctorProfile
-from games.models import Game
+from games.models import Game, GameSession, GameType
 from notifications.models import Notification
 from patients.models import PatientProfile
 from predictions.models import Alert, Prediction
@@ -157,6 +157,7 @@ def doctor_dashboard(doctor: DoctorProfile) -> dict[str, Any]:
     )
 
     return {
+        **doctor_extras(doctor),
         "metrics": [
             {"id": "patients", "label": "Patients suivis", "value": str(assigned.count()),
              "change": f"+{doctor.assignments.filter(assigned_at__gte=_month_start(0)).count()} ce mois"},
@@ -227,4 +228,47 @@ def doctor_dashboard(doctor: DoctorProfile) -> dict[str, Any]:
             "requiresValidation": True,
         },
         "scoreEvolution": score_evolution(CognitiveTest.objects.filter(patient__in=assigned)),
+    }
+def doctor_extras(doctor: DoctorProfile) -> dict[str, Any]:
+    now = timezone.now()
+    assigned = PatientProfile.objects.filter(assignments__doctor=doctor)
+    sessions = GameSession.objects.filter(
+        patient__in=assigned, completed=True, played_at__gte=now - timedelta(days=30)
+    ).exclude(game_type=GameType.PERSONAL_QUESTIONNAIRE)
+    weekly = (
+        sessions.annotate(week=TruncWeek("played_at"))
+        .values("week")
+        .annotate(score=Avg("score"), total=Count("id"))
+        .order_by("week")
+    )
+    active_ids = GameSession.objects.filter(
+        played_at__gte=now - timedelta(days=7)
+    ).values("patient_id")
+    inactive = assigned.exclude(pk__in=active_ids).select_related("user")[:10]
+    upcoming = Appointment.objects.filter(
+        doctor=doctor,
+        patient__in=assigned,
+        status=Appointment.Status.SCHEDULED,
+        starts_at__gte=now,
+        starts_at__lte=now + timedelta(days=7),
+    ).select_related("patient__user").order_by("starts_at")[:10]
+    return {
+        "gameWeekly": [
+            {"week": row["week"].strftime("%d/%m"), "score": round(row["score"]), "total": row["total"]}
+            for row in weekly
+        ],
+        "inactivePatients": [
+            {"id": str(p.pk), "name": _display_name(p.user, fallback=p.pseudonym)} for p in inactive
+        ],
+        "reminders": [
+            {
+                "id": str(a.pk),
+                "name": _display_name(a.patient.user, fallback=a.patient.pseudonym),
+                "when": timezone.localtime(a.starts_at).strftime("%d/%m à %H:%M"),
+            }
+            for a in upcoming
+        ],
+        "notifications": list(
+            Notification.objects.filter(user=doctor.user).values_list("message", flat=True)[:5]
+        ),
     }
