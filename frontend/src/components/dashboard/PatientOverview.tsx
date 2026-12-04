@@ -69,8 +69,7 @@ export const PatientOverview = () => {
         ))}
       </div>
       <div className="grid gap-4 xl:grid-cols-2">
-        <Card title="📊 Mes scores par semaine">
-          <p className="mb-3 text-base text-text-muted">Plus la barre est haute, plus le score moyen est élevé (90 derniers jours).</p>
+        <Card title="📊 Mes scores par semaine" data-testid="patient-chart">
           {chart.length ? (
             <div className="h-72">
               <ResponsiveContainer>

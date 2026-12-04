@@ -1,0 +1,874 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.0.2 [39m[90mC:/Projets/AlzheimerCare-AI/frontend[39m
+
+ [32mÔ£ô[39m src/tests/apiClient.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32mÔ£ô[39m src/tests/clientErrors.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32mÔ£ô[39m src/tests/logout.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 400[2mms[22m[39m
+ [32mÔ£ô[39m src/tests/newGames.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 1094[2mms[22m[39m
+   [32mÔ£ô[39m Personal questionnaire activity [2m(2)[22m
+     [33m[2mÔ£ô[22m[39m shows one question, allows passing, and submits only the answered question[33m 358[2mms[22m[39m
+   [32mÔ£ô[39m Sudoku activity [2m(2)[22m
+     [33m[2mÔ£ô[22m[39m locks given cells, supports keyboard movement, and lets the player erase an entry[33m 530[2mms[22m[39m
+ [32mÔ£ô[39m src/tests/routeGuards.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[32m 210[2mms[22m[39m
+ [32mÔ£ô[39m src/tests/progress.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 428[2mms[22m[39m
+ [31mÔØ»[39m src/tests/dashboard.test.tsx [2m([22m[2m2 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 1187[2mms[22m[39m
+   [31mÔØ»[39m Dashboard pages [2m(2)[22m
+[31m     [31m├ù[31m renders patient dashboard main sections[39m[33m 1149[2mms[22m[39m
+     [32mÔ£ô[39m renders doctor dashboard main sections[32m 33[2mms[22m[39m
+ [31mÔØ»[39m src/tests/games.test.tsx [2m([22m[2m2 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 1336[2mms[22m[39m
+   [31mÔØ»[39m Patient cognitive games [2m(2)[22m
+[31m     [31m├ù[31m lets the patient choose a level and start a game[39m[33m 302[2mms[22m[39m
+[31m     [31m├ù[31m submits the finished word recall result to the API[39m[33m 1030[2mms[22m[39m
+
+ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ» Failed Tests 3 ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»
+
+ FAIL  src/tests/dashboard.test.tsx > Dashboard pages > renders patient dashboard main sections
+TestingLibraryElementError: Unable to find an element by: [data-testid="patient-chart"]
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="min-h-screen bg-page"
+    >
+      <button
+        aria-label="Toggle navigation menu"
+        class="focus-ring rounded-md px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 bg-brand-blue-soft text-brand-blue hover:bg-surface-soft fixed left-4 top-4 z-30 lg:hidden"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-menu"
+          fill="none"
+          height="16"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="16"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M4 5h16"
+          />
+          <path
+            d="M4 12h16"
+          />
+          <path
+            d="M4 19h16"
+          />
+        </svg>
+      </button>
+      <aside
+        class="fixed inset-y-0 left-0 z-20 w-72 border-r bg-sidebar px-5 py-6 shadow-soft transition-transform lg:translate-x-0 -translate-x-full"
+      >
+        <div
+          class="mb-8 flex items-center gap-2 text-brand-blue"
+        >
+          <div
+            class="rounded-md bg-brand-blue p-2 text-white"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-chevron-right"
+              fill="none"
+              height="16"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="16"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="m9 18 6-6-6-6"
+              />
+            </svg>
+          </div>
+          <div>
+            <p
+              class="text-sm font-semibold text-text"
+            >
+              AlzheimerCare AI
+            </p>
+            <p
+              class="text-xs text-text-muted"
+            >
+              Espace patient
+            </p>
+          </div>
+        </div>
+        <nav
+          aria-label="Primary navigation"
+          class="space-y-1"
+        >
+          <a
+            aria-current="page"
+            class="focus-ring flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-text-muted bg-brand-blue-soft text-brand-blue"
+            data-discover="true"
+            href="/patient/dashboard"
+          >
+            <span
+              aria-hidden="true"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-layout-dashboard"
+                fill="none"
+                height="16"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="16"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <rect
+                  height="9"
+                  rx="1"
+                  width="7"
+                  x="3"
+                  y="3"
+                />
+                <rect
+                  height="5"
+                  rx="1"
+                  width="7"
+                  x="14"
+                  y="3"
+                />
+                <rect
+                  height="9"
+                  rx="1"
+                  width="7"
+                  x="14"
+                  y="12"
+                />
+                <rect
+                  height="5"
+                  rx="1"
+                  width="7"
+                  x="3"
+                  y="16"
+                />
+              </svg>
+            </span>
+            Dashboard
+          </a>
+          <a
+            class="focus-ring flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-text-muted"
+            data-discover="true"
+            href="/patient/mri"
+          >
+            <span
+              aria-hidden="true"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-brain"
+                fill="none"
+                height="16"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="16"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M12 18V5"
+                />
+                <path
+                ...
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="min-h-screen bg-page"
+    >
+      <button
+        aria-label="Toggle navigation menu"
+        class="focus-ring rounded-md px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 bg-brand-blue-soft text-brand-blue hover:bg-surface-soft fixed left-4 top-4 z-30 lg:hidden"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-menu"
+          fill="none"
+          height="16"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="16"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M4 5h16"
+          />
+          <path
+            d="M4 12h16"
+          />
+          <path
+            d="M4 19h16"
+          />
+        </svg>
+      </button>
+      <aside
+        class="fixed inset-y-0 left-0 z-20 w-72 border-r bg-sidebar px-5 py-6 shadow-soft transition-transform lg:translate-x-0 -translate-x-full"
+      >
+        <div
+          class="mb-8 flex items-center gap-2 text-brand-blue"
+        >
+          <div
+            class="rounded-md bg-brand-blue p-2 text-white"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-chevron-right"
+              fill="none"
+              height="16"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="16"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="m9 18 6-6-6-6"
+              />
+            </svg>
+          </div>
+          <div>
+            <p
+              class="text-sm font-semibold text-text"
+            >
+              AlzheimerCare AI
+            </p>
+            <p
+              class="text-xs text-text-muted"
+            >
+              Espace patient
+            </p>
+          </div>
+        </div>
+        <nav
+          aria-label="Primary navigation"
+          class="space-y-1"
+        >
+          <a
+            aria-current="page"
+            class="focus-ring flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-text-muted bg-brand-blue-soft text-brand-blue"
+            data-discover="true"
+            href="/patient/dashboard"
+          >
+            <span
+              aria-hidden="true"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-layout-dashboard"
+                fill="none"
+                height="16"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="16"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <rect
+                  height="9"
+                  rx="1"
+                  width="7"
+                  x="3"
+                  y="3"
+                />
+                <rect
+                  height="5"
+                  rx="1"
+                  width="7"
+                  x="14"
+                  y="3"
+                />
+                <rect
+                  height="9"
+                  rx="1"
+                  width="7"
+                  x="14"
+                  y="12"
+                />
+                <rect
+                  height="5"
+                  rx="1"
+                  width="7"
+                  x="3"
+                  y="16"
+                />
+              </svg>
+            </span>
+            Dashboard
+          </a>
+          <a
+            class="focus-ring flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-text-muted"
+            data-discover="true"
+            href="/patient/mri"
+          >
+            <span
+              aria-hidden="true"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-brain"
+                fill="none"
+                height="16"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="16"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M12 18V5"
+                />
+                <path
+                ...
+ ÔØ» waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ÔØ» node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ÔØ» src/tests/dashboard.test.tsx:10:25
+      8|     renderWithProviders(<App />, '/patient/dashboard', mockUsers.patieÔÇª
+      9|
+     10|     expect(await screen.findByTestId('patient-chart')).toBeInTheDocumeÔÇª
+       |                         ^
+     11|     expect(screen.getByTestId('patient-games')).toBeInTheDocument()
+     12|     expect(screen.getByTestId('patient-appointments')).toBeInTheDocumeÔÇª
+
+ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[1/3]ÔÄ»
+
+ FAIL  src/tests/games.test.tsx > Patient cognitive games > lets the patient choose a level and start a game
+TestingLibraryElementError: Unable to find a label with the text of: Niveau de difficult├® pour Paires de cartes
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="min-h-screen bg-page"
+    >
+      <button
+        aria-label="Toggle navigation menu"
+        class="focus-ring rounded-md px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 bg-brand-blue-soft text-brand-blue hover:bg-surface-soft fixed left-4 top-4 z-30 lg:hidden"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-menu"
+          fill="none"
+          height="16"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="16"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M4 5h16"
+          />
+          <path
+            d="M4 12h16"
+          />
+          <path
+            d="M4 19h16"
+          />
+        </svg>
+      </button>
+      <aside
+        class="fixed inset-y-0 left-0 z-20 w-72 border-r bg-sidebar px-5 py-6 shadow-soft transition-transform lg:translate-x-0 -translate-x-full"
+      >
+        <div
+          class="mb-8 flex items-center gap-2 text-brand-blue"
+        >
+          <div
+            class="rounded-md bg-brand-blue p-2 text-white"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-chevron-right"
+              fill="none"
+              height="16"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="16"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="m9 18 6-6-6-6"
+              />
+            </svg>
+          </div>
+          <div>
+            <p
+              class="text-sm font-semibold text-text"
+            >
+              AlzheimerCare AI
+            </p>
+            <p
+              class="text-xs text-text-muted"
+            >
+              Espace patient
+            </p>
+          </div>
+        </div>
+        <nav
+          aria-label="Primary navigation"
+          class="space-y-1"
+        >
+          <a
+            class="focus-ring flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-text-muted"
+            data-discover="true"
+            href="/patient/dashboard"
+          >
+            <span
+              aria-hidden="true"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-layout-dashboard"
+                fill="none"
+                height="16"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="16"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <rect
+                  height="9"
+                  rx="1"
+                  width="7"
+                  x="3"
+                  y="3"
+                />
+                <rect
+                  height="5"
+                  rx="1"
+                  width="7"
+                  x="14"
+                  y="3"
+                />
+                <rect
+                  height="9"
+                  rx="1"
+                  width="7"
+                  x="14"
+                  y="12"
+                />
+                <rect
+                  height="5"
+                  rx="1"
+                  width="7"
+                  x="3"
+                  y="16"
+                />
+              </svg>
+            </span>
+            Dashboard
+          </a>
+          <a
+            class="focus-ring flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-text-muted"
+            data-discover="true"
+            href="/patient/mri"
+          >
+            <span
+              aria-hidden="true"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-brain"
+                fill="none"
+                height="16"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="16"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M12 18V5"
+                />
+                <path
+                  d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4"
+              ...
+ ÔØ» Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ÔØ» getAllByLabelText node_modules/@testing-library/dom/dist/queries/label-text.js:111:38
+ ÔØ» node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ÔØ» node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ÔØ» src/tests/games.test.tsx:54:37
+     52|
+     53|     await screen.findByRole('heading', { name: 'Paires de cartes' })
+     54|     await user.selectOptions(screen.getByLabelText('Niveau de difficulÔÇª
+       |                                     ^
+     55|     await user.click(screen.getAllByRole('button', { name: 'Commencer'ÔÇª
+     56|
+
+ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[2/3]ÔÄ»
+
+ FAIL  src/tests/games.test.tsx > Patient cognitive games > submits the finished word recall result to the API
+TestingLibraryElementError: Unable to find role="heading" and name "Rappel de mots"
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="min-h-screen bg-page"
+    >
+      <button
+        aria-label="Toggle navigation menu"
+        class="focus-ring rounded-md px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 bg-brand-blue-soft text-brand-blue hover:bg-surface-soft fixed left-4 top-4 z-30 lg:hidden"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-menu"
+          fill="none"
+          height="16"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="16"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M4 5h16"
+          />
+          <path
+            d="M4 12h16"
+          />
+          <path
+            d="M4 19h16"
+          />
+        </svg>
+      </button>
+      <aside
+        class="fixed inset-y-0 left-0 z-20 w-72 border-r bg-sidebar px-5 py-6 shadow-soft transition-transform lg:translate-x-0 -translate-x-full"
+      >
+        <div
+          class="mb-8 flex items-center gap-2 text-brand-blue"
+        >
+          <div
+            class="rounded-md bg-brand-blue p-2 text-white"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-chevron-right"
+              fill="none"
+              height="16"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="16"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="m9 18 6-6-6-6"
+              />
+            </svg>
+          </div>
+          <div>
+            <p
+              class="text-sm font-semibold text-text"
+            >
+              AlzheimerCare AI
+            </p>
+            <p
+              class="text-xs text-text-muted"
+            >
+              Espace patient
+            </p>
+          </div>
+        </div>
+        <nav
+          aria-label="Primary navigation"
+          class="space-y-1"
+        >
+          <a
+            class="focus-ring flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-text-muted"
+            data-discover="true"
+            href="/patient/dashboard"
+          >
+            <span
+              aria-hidden="true"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-layout-dashboard"
+                fill="none"
+                height="16"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="16"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <rect
+                  height="9"
+                  rx="1"
+                  width="7"
+                  x="3"
+                  y="3"
+                />
+                <rect
+                  height="5"
+                  rx="1"
+                  width="7"
+                  x="14"
+                  y="3"
+                />
+                <rect
+                  height="9"
+                  rx="1"
+                  width="7"
+                  x="14"
+                  y="12"
+                />
+                <rect
+                  height="5"
+                  rx="1"
+                  width="7"
+                  x="3"
+                  y="16"
+                />
+              </svg>
+            </span>
+            Dashboard
+          </a>
+          <a
+            class="focus-ring flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-text-muted"
+            data-discover="true"
+            href="/patient/mri"
+          >
+            <span
+              aria-hidden="true"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-brain"
+                fill="none"
+                height="16"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="16"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M12 18V5"
+                />
+                <path
+                  d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4"
+              ...
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="min-h-screen bg-page"
+    >
+      <button
+        aria-label="Toggle navigation menu"
+        class="focus-ring rounded-md px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 bg-brand-blue-soft text-brand-blue hover:bg-surface-soft fixed left-4 top-4 z-30 lg:hidden"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-menu"
+          fill="none"
+          height="16"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="16"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M4 5h16"
+          />
+          <path
+            d="M4 12h16"
+          />
+          <path
+            d="M4 19h16"
+          />
+        </svg>
+      </button>
+      <aside
+        class="fixed inset-y-0 left-0 z-20 w-72 border-r bg-sidebar px-5 py-6 shadow-soft transition-transform lg:translate-x-0 -translate-x-full"
+      >
+        <div
+          class="mb-8 flex items-center gap-2 text-brand-blue"
+        >
+          <div
+            class="rounded-md bg-brand-blue p-2 text-white"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-chevron-right"
+              fill="none"
+              height="16"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="16"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="m9 18 6-6-6-6"
+              />
+            </svg>
+          </div>
+          <div>
+            <p
+              class="text-sm font-semibold text-text"
+            >
+              AlzheimerCare AI
+            </p>
+            <p
+              class="text-xs text-text-muted"
+            >
+              Espace patient
+            </p>
+          </div>
+        </div>
+        <nav
+          aria-label="Primary navigation"
+          class="space-y-1"
+        >
+          <a
+            class="focus-ring flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-text-muted"
+            data-discover="true"
+            href="/patient/dashboard"
+          >
+            <span
+              aria-hidden="true"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-layout-dashboard"
+                fill="none"
+                height="16"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="16"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <rect
+                  height="9"
+                  rx="1"
+                  width="7"
+                  x="3"
+                  y="3"
+                />
+                <rect
+                  height="5"
+                  rx="1"
+                  width="7"
+                  x="14"
+                  y="3"
+                />
+                <rect
+                  height="9"
+                  rx="1"
+                  width="7"
+                  x="14"
+                  y="12"
+                />
+                <rect
+                  height="5"
+                  rx="1"
+                  width="7"
+                  x="3"
+                  y="16"
+                />
+              </svg>
+            </span>
+            Dashboard
+          </a>
+          <a
+            class="focus-ring flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-text-muted"
+            data-discover="true"
+            href="/patient/mri"
+          >
+            <span
+              aria-hidden="true"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-brain"
+                fill="none"
+                height="16"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="16"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M12 18V5"
+                />
+                <path
+                  d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4"
+              ...
+ ÔØ» waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ÔØ» node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ÔØ» src/tests/games.test.tsx:65:18
+     63|     renderWithProviders(<App />, '/patient/games', mockUsers.patient)
+     64|
+     65|     await screen.findByRole('heading', { name: 'Rappel de mots' })
+       |                  ^
+     66|     await user.click(screen.getAllByRole('button', { name: 'Commencer'ÔÇª
+     67|     await user.click(await screen.findByRole('button', { name: 'JÔÇÖai mÔÇª
+
+ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»ÔÄ»[3/3]ÔÄ»
+
+
+[2m Test Files [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m6 passed[39m[22m[90m (8)[39m
+[2m      Tests [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m20 passed[39m[22m[90m (23)[39m
+[2m   Start at [22m 03:13:43
+[2m   Duration [22m 30.95s[2m (import 48%, setup 24%, environment 20%, transform 5%, tests 3%)[22m
+
