@@ -26,19 +26,22 @@ const emptyValues: ProfileFormValues = {
   bio: '',
   availability: '',
   department: '',
+  birth_date: '',
 }
+
 
 const valuesFromProfile = (profile: ProfileData): ProfileFormValues => ({
   ...emptyValues,
   first_name: profile.first_name,
   last_name: profile.last_name,
   phone: profile.phone,
-  ...(profile.role === 'patient'
+    ...(profile.role === 'patient'
     ? {
         address: profile.address,
         emergency_contact_name: profile.emergency_contact_name,
         emergency_contact_phone: profile.emergency_contact_phone,
         preferred_language: profile.preferred_language,
+        birth_date: profile.birth_date ?? '',
       }
     : {}),
   ...(profile.role === 'doctor'
@@ -83,7 +86,7 @@ const validate = (values: ProfileFormValues): ProfileFieldErrors => {
 
 const updateForProfile = (profile: ProfileData, values: ProfileFormValues): ProfileUpdate => {
   const common = { first_name: values.first_name, last_name: values.last_name }
-  if (profile.role === 'patient') {
+    if (profile.role === 'patient') {
     return {
       ...common,
       phone: values.phone,
@@ -91,6 +94,7 @@ const updateForProfile = (profile: ProfileData, values: ProfileFormValues): Prof
       emergency_contact_name: values.emergency_contact_name,
       emergency_contact_phone: values.emergency_contact_phone,
       preferred_language: values.preferred_language,
+      birth_date: values.birth_date || null,
     }
   }
   if (profile.role === 'doctor') {

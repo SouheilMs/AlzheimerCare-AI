@@ -1,0 +1,7 @@
+@keyframes game-float { 50% { transform: translateY(-8px); } }
+@keyframes game-pop { from { transform: scale(0.4); opacity: 0; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .game-float { animation: game-float 2.5s ease-in-out infinite; }
+  .game-pop { animation: game-pop 0.5s ease-out; }
+}

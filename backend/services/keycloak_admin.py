@@ -114,7 +114,24 @@ class KeycloakAdminClient:
                 raise KeycloakAdminError("Failed to update Keycloak user profile")
         except requests.RequestException as exc:
             raise KeycloakAdminError("Keycloak profile update request failed") from exc
-
+    def update_user_profile(self, user_id: str | None, *, first_name: str, last_name: str) -> None:
+        if not user_id:
+            raise KeycloakAdminError("Missing Keycloak user identifier")
+        try:
+            current = self._request("GET", f"/users/{user_id}")
+            if not current.ok:
+                logger.error("Keycloak read user: %s %s", current.status_code, current.text[:300])
+                raise KeycloakAdminError("Failed to read Keycloak user")
+            profile = current.json()
+            profile["firstName"] = first_name
+            profile["lastName"] = last_name
+            updated = self._request("PUT", f"/users/{user_id}", json=profile)
+            if updated.status_code != 204:
+                logger.error("Keycloak update user: %s %s", updated.status_code, updated.text[:300])
+                raise KeycloakAdminError("Failed to update Keycloak user profile")
+        except requests.RequestException as exc:
+            logger.error("Keycloak request failed: %s", exc)
+            raise KeycloakAdminError("Keycloak profile update request failed") from exc
     def list_users(self) -> list[KeycloakUser]:
         response = self._request("GET", "/users")
         if not response.ok:

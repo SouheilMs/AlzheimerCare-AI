@@ -4,6 +4,8 @@ import {
   Brain,
   CalendarClock,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Clock3,
   FileText,
   Info,
@@ -30,12 +32,13 @@ import { formatDate } from '../../lib/format'
 import { usePatientConsultations } from '../../hooks/useConsultation'
 import { PageHero } from '../../components/ui/PageHero'
 import { Avatar } from '../../components/ui/Avatar'
-import { ReferenceProfileForm } from '../../components/games/ReferenceProfileForm'
 const statusTone = { pending: 'amber', analyzing: 'blue', done: 'teal', failed: 'rose' } as const
 const statusLabel = { pending: 'En attente', analyzing: 'Analyse en cours', done: 'Analysée', failed: 'Échec' } as const
 
 // Durée minimale de l'attente affichée avant le résultat (effet « suspense »)
 const MIN_SUSPENSE_MS = 4200
+// Nombre d'IRM affichées par page dans la liste
+const SCANS_PER_PAGE = 5
 
 const fileName = (path: string) => decodeURIComponent(path.split('/').pop() ?? '')
 
@@ -55,7 +58,8 @@ export const DoctorPatientDetail = () => {
   const [analyzing, setAnalyzing] = useState(false)
   const [revealKey, setRevealKey] = useState(0)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
-
+  const [page, setPage] = useState(1)
+  
   const selected = scans.find((s) => s.id === selectedId) ?? scans[0] ?? null
   const score = selected?.risk_score ?? null
   const level = riskLevel(score)
@@ -64,7 +68,10 @@ export const DoctorPatientDetail = () => {
   const pendingCount = scans.filter((s) => s.status === 'pending').length
   const analysedScans = scans.filter((s) => s.risk_score !== null)
   const lastAnalysed = scans.find((s) => s.status === 'done' && s.analyzed_at)
-
+  const totalPages = Math.max(1, Math.ceil(scans.length / SCANS_PER_PAGE))
+  const currentPage = Math.min(page, totalPages)
+  const pageStart = (currentPage - 1) * SCANS_PER_PAGE
+  const pagedScans = scans.slice(pageStart, pageStart + SCANS_PER_PAGE)
   const runAnalysis = async () => {
     if (!selected) return
     setErrorMessage(null)
@@ -101,12 +108,7 @@ export const DoctorPatientDetail = () => {
         }
       />
 
-      <div className="mb-4 grid gap-4 xl:grid-cols-2">
-        <GameProgressPanel patientId={patientId} />
-        <Card title="Profil de référence">
-          <ReferenceProfileForm patientId={patientId} />
-        </Card>
-      </div>
+     
 
       {/* 🧠 Bloc analyse */}
       <section
@@ -297,42 +299,73 @@ résultat est une aide à la décision : il doit être validé par le médecin e
   )}
 </Card>
       {/* 📁 Liste des IRM du patient */}
-      <Card title="IRM du patient">
-        {isLoading && <Skeleton className="h-28 w-full" />}
-        {isError && <WidgetError message={error.message} onRetry={() => void refetch()} />}
-        <ul className="space-y-2">
-          {scans.map((scan, index) => {
-            const scanColor = riskColor[riskLevel(scan.risk_score)]
-            return (
-              <li key={scan.id} className="mri-fade-up" style={delayStyle(index * 70)}>
-                <button
-                  type="button"
-                  onClick={() => setSelectedId(scan.id)}
-                  className={`flex w-full items-center justify-between rounded-md p-3 text-left text-sm transition hover:-translate-y-0.5 ${
-                    selected?.id === scan.id ? 'border border-brand-blue bg-brand-blue-soft' : 'bg-surface-soft'
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="h-9 w-1 rounded-full" style={{ backgroundColor: scanColor }} />
-                    <div>
-                      <p className="font-semibold text-text">{fileName(scan.file)}</p>
-                      <p className="text-text-muted">{formatDate(scan.uploaded_at)}</p>
+          {/* 📁 IRM du patient + 🎮 Jeux cognitifs côte à côte */}
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
+                <Card title="IRM du patient">
+          {isLoading && <Skeleton className="h-28 w-full" />}
+          {isError && <WidgetError message={error.message} onRetry={() => void refetch()} />}
+          <ul className="space-y-2">
+            {pagedScans.map((scan, index) => {
+              const scanColor = riskColor[riskLevel(scan.risk_score)]
+              return (
+                <li key={scan.id} className="mri-fade-up" style={delayStyle(index * 70)}>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedId(scan.id)}
+                    className={`flex w-full items-center justify-between rounded-md p-3 text-left text-sm transition hover:-translate-y-0.5 ${
+                      selected?.id === scan.id ? 'border border-brand-blue bg-brand-blue-soft' : 'bg-surface-soft'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="h-9 w-1 rounded-full" style={{ backgroundColor: scanColor }} />
+                      <div>
+                        <p className="font-semibold text-text">{fileName(scan.file)}</p>
+                        <p className="text-text-muted">{formatDate(scan.uploaded_at)}</p>
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {scan.risk_score !== null && (
-                      <span className="font-semibold" style={{ color: scanColor }}>
-                        {(scan.risk_score * 100).toFixed(0)}%
-                      </span>
-                    )}
-                    <Badge tone={statusTone[scan.status]}>{statusLabel[scan.status]}</Badge>
-                  </div>
-                </button>
-              </li>
-            )
-          })}
-        </ul>
-      </Card>
+                    <div className="flex items-center gap-2">
+                      {scan.risk_score !== null && (
+                        <span className="font-semibold" style={{ color: scanColor }}>
+                          {(scan.risk_score * 100).toFixed(0)}%
+                        </span>
+                      )}
+                      <Badge tone={statusTone[scan.status]}>{statusLabel[scan.status]}</Badge>
+                    </div>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+
+          {scans.length > SCANS_PER_PAGE && (
+            <div className="mt-4 flex items-center justify-between border-t pt-3 text-sm">
+              <button
+                type="button"
+                onClick={() => setPage(currentPage - 1)}
+                disabled={currentPage === 1}
+                className="inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-text-muted transition hover:bg-surface-soft disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronLeft size={16} /> Plus récentes
+              </button>
+
+              <span className="text-xs text-text-muted">
+                Page {currentPage} / {totalPages} · {scans.length} IRM
+              </span>
+
+              <button
+                type="button"
+                onClick={() => setPage(currentPage + 1)}
+                disabled={currentPage === totalPages}
+                className="inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-text-muted transition hover:bg-surface-soft disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Plus anciennes <ChevronRight size={16} />
+              </button>
+            </div>
+          )}
+        </Card>
+
+        <GameProgressPanel patientId={patientId} />
+      </div>
     </AppShell>
   )
 }

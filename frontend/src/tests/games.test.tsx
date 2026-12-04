@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { gamesApi } from '../api/gamesApi'
 import App from '../App'
@@ -51,24 +51,32 @@ describe('Patient cognitive games', () => {
     renderWithProviders(<App />, '/patient/games', mockUsers.patient)
 
     await screen.findByRole('heading', { name: 'Paires de cartes' })
-    await user.selectOptions(screen.getByLabelText('Niveau de difficulté pour Paires de cartes'), 'hard')
-    await user.click(screen.getAllByRole('button', { name: 'Commencer' })[0])
+    await user.click(screen.getAllByRole('button', { name: 'Difficile' })[0])
+    await user.click(screen.getAllByRole('button', { name: /Jouer/ })[0])
 
-    expect(await screen.findByRole('group', { name: 'Cartes à associer' })).toBeInTheDocument()
-    expect(screen.getAllByRole('button', { name: /Carte \d+/ })).toHaveLength(12)
+    expect(await screen.findByRole('region', { name: 'Jeu des paires de cartes' })).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: /Carte \d+ cachée/ })).toHaveLength(12)
   })
 
   it('submits the finished word recall result to the API', async () => {
     const user = userEvent.setup()
     renderWithProviders(<App />, '/patient/games', mockUsers.patient)
 
+    await user.click(await screen.findByRole('button', { name: /Étape 2/ }))
     await screen.findByRole('heading', { name: 'Rappel de mots' })
-    await user.click(screen.getAllByRole('button', { name: 'Commencer' })[2])
-    await user.click(await screen.findByRole('button', { name: 'J’ai mémorisé les mots' }))
-    for (const word of ['Lune', 'Jardin', 'Livre', 'Rivière', 'Chanson']) {
+    await user.click(screen.getAllByRole('button', { name: /Jouer/ })[1])
+
+    const game = await screen.findByRole('region', { name: 'Jeu de rappel de mots' })
+    const targets = within(game)
+      .getAllByRole('button')
+      .filter((button) => button.hasAttribute('aria-pressed'))
+      .map((button) => button.lastElementChild?.textContent ?? '')
+
+    await user.click(screen.getByRole('button', { name: /J’ai mémorisé/ }))
+    for (const word of targets) {
       await user.click(screen.getByRole('button', { name: word }))
     }
-    await user.click(screen.getByRole('button', { name: 'Terminer' }))
+    await user.click(screen.getByRole('button', { name: /Terminer/ }))
 
     await waitFor(() => expect(gamesApi.submitSession).toHaveBeenCalledTimes(1))
     expect(gamesApi.submitSession).toHaveBeenCalledWith(

@@ -1,7 +1,8 @@
-import { Brain, Gamepad2 } from 'lucide-react'
+import { Brain } from 'lucide-react'
 import { useState } from 'react'
 import { AppShell } from '../../components/layout/AppShell'
 import {
+  GameCard,
   MemoryPairsGame,
   QuestionnaireGame,
   ReferenceProfileForm,
@@ -17,11 +18,7 @@ import { useSubmitGameSession } from '../../hooks/useSubmitGameSession'
 import { useMe } from '../../hooks/useMe'
 import type { Difficulty, GameResultPayload, GameSession, GameType } from '../../types'
 
-const difficultyLabels: Record<Difficulty, string> = {
-  easy: 'Facile',
-  medium: 'Moyen',
-  hard: 'Difficile',
-}
+
 
 const gameOptions: Array<{ type: GameType; title: string; description: string }> = [
   {
@@ -78,8 +75,12 @@ export const Games = () => {
   const [previousSession, setPreviousSession] = useState<GameSession | null>(null)
   const [pendingPayload, setPendingPayload] = useState<GameResultPayload | null>(null)
   const [showReferenceProfile, setShowReferenceProfile] = useState(false)
+  const [step, setStep] = useState<1 | 2>(1)
+  const stepOne: GameType[] = ['sudoku', 'personal_questionnaire', 'memory_pairs']
+  const visibleGames = gameOptions.filter((game) => stepOne.includes(game.type) === (step === 1))
 
-  const startGame = (gameType: GameType) => {
+  const startGame = (gameType: GameType, difficulty: Difficulty) => {
+    setDifficultyByGame((current) => ({ ...current, [gameType]: difficulty }))
     setActiveGame(gameType)
     setFinishedSession(null)
     setPreviousSession(null)
@@ -258,51 +259,38 @@ export const Games = () => {
               Profil de référence
             </Button>
           </div>
-          {progressQuery.isLoading ? (
-            <div className="grid gap-4 md:grid-cols-3">
-              {gameOptions.map((game) => (
-                <Skeleton key={game.type} className="h-64" />
+                    <div className="mb-6 grid grid-cols-2 gap-4">
+            {([1, 2] as const).map((number) => (
+              <button
+                key={number}
+                type="button"
+                aria-pressed={step === number}
+                onClick={() => setStep(number)}
+                className={`min-h-20 rounded-2xl border-4 text-2xl font-bold ${
+                  step === number ? 'border-brand-blue bg-brand-blue-soft text-brand-blue' : 'border-border bg-surface text-text'
+                }`}
+              >
+                {number === 1 ? '1️⃣ Étape 1' : '2️⃣ Étape 2'}
+              </button>
+            ))}
+          </div>
+                  {progressQuery.isLoading ? (
+            <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+              {visibleGames.map((game) => (
+                <Skeleton key={game.type} className="h-96" />
               ))}
             </div>
           ) : (
-            <div className="grid gap-4 md:grid-cols-3">
-              {gameOptions.map((game) => {
-                const suggested = progressQuery.data?.suggested_difficulty[game.type] ?? 'easy'
-                const selected = difficultyByGame[game.type]
-                return (
-                  <Card key={game.type} title={game.title} className="flex flex-col">
-                    <Gamepad2 className="mb-3 text-brand-teal" size={30} aria-hidden="true" />
-                    <p className="mb-4 min-h-10 text-sm text-text-muted">{game.description}</p>
-                    <Badge tone="teal" className="mb-3 w-fit">
-                      Niveau conseillé : {difficultyLabels[suggested]}
-                    </Badge>
-                    <label className="mb-4 block text-sm font-medium text-text" htmlFor={`difficulty-${game.type}`}>
-                      Choisir un niveau
-                    </label>
-                    <select
-                      id={`difficulty-${game.type}`}
-                      aria-label={`Niveau de difficulté pour ${game.title}`}
-                      value={selected}
-                      onChange={(event) =>
-                        setDifficultyByGame((current) => ({
-                          ...current,
-                          [game.type]: event.target.value as Difficulty,
-                        }))
-                      }
-                      className="mb-4 min-h-12 rounded-lg border border-border bg-surface px-3 text-text focus-visible:outline focus-visible:outline-4 focus-visible:outline-brand-blue"
-                    >
-                      {Object.entries(difficultyLabels).map(([value, label]) => (
-                        <option key={value} value={value}>
-                          {label}
-                        </option>
-                      ))}
-                    </select>
-                    <Button className="mt-auto min-h-12" onClick={() => startGame(game.type)}>
-                      Commencer
-                    </Button>
-                  </Card>
-                )
-              })}
+            <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+              {visibleGames.map((game) => (
+                <GameCard
+                  key={game.type}
+                  gameType={game.type}
+                  title={game.title}
+                  suggested={progressQuery.data?.suggested_difficulty[game.type]}
+                  onStart={(difficulty) => startGame(game.type, difficulty)}
+                />
+              ))}
             </div>
           )}
         </>

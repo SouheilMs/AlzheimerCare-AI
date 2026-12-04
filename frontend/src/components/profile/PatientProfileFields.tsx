@@ -60,13 +60,20 @@ export const PatientProfileFields = ({
         </select>
       </div>
       <Field id="patient-pseudonym" label="Identifiant de suivi" value={profile.pseudonym} readOnly />
-      <Field
-        id="patient-birth-date"
-        label="Date de naissance"
-        type="date"
-        value={profile.birth_date ?? ''}
-        readOnly
-      />
+      <div>
+  <label htmlFor="patient-birth-date" className="block text-sm font-medium text-text">
+    Date de naissance
+  </label>
+  <input
+    id="patient-birth-date"
+    type="date"
+    max={new Date().toISOString().slice(0, 10)}
+    className="focus-ring mt-1 block min-h-11 w-full rounded-lg border border-border bg-surface px-3 text-sm text-text"
+    value={values.birth_date}
+    onChange={(event) => onChange('birth_date', event.target.value)}
+  />
+  {errors.birth_date && <p className="mt-1 text-sm text-red-600">{errors.birth_date}</p>}
+</div>
     </div>
     <p className="mt-4 text-sm text-text-muted">
       Ces informations facilitent votre accompagnement. Vous pouvez les modifier à tout moment.

@@ -43,6 +43,7 @@ export interface PatientProfileUpdate {
   emergency_contact_name?: string
   emergency_contact_phone?: string
   preferred_language?: 'fr' | 'en' | 'ar'
+  birth_date?: string | null
 }
 
 export interface DoctorProfileUpdate {

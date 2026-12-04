@@ -5,7 +5,14 @@ import { Button } from '../ui'
 type MemoryResult = Extract<GameRawResult, { pairs_found: number }>
 
 const pairCounts: Record<Difficulty, number> = { easy: 3, medium: 4, hard: 6 }
-const symbols = ['Soleil', 'Fleur', 'Lune', 'Oiseau', 'Nuage', 'Arbre']
+const cardsList = [
+  { name: 'Soleil', icon: '☀️' },
+  { name: 'Fleur', icon: '🌸' },
+  { name: 'Lune', icon: '🌙' },
+  { name: 'Oiseau', icon: '🐦' },
+  { name: 'Nuage', icon: '☁️' },
+  { name: 'Arbre', icon: '🌳' },
+]
 
 export const MemoryPairsGame = ({
   difficulty,
@@ -15,39 +22,32 @@ export const MemoryPairsGame = ({
   onFinish: (result: MemoryResult) => void
 }) => {
   const pairTotal = pairCounts[difficulty]
-  const [deck] = useState(() => {
-    const cards = symbols.slice(0, pairTotal).flatMap((symbol) => [symbol, symbol])
-    return cards.sort(() => Math.random() - 0.5)
-  })
+  const [deck] = useState(() =>
+    cardsList.slice(0, pairTotal).flatMap((card) => [card, card]).sort(() => Math.random() - 0.5),
+  )
   const [selected, setSelected] = useState<number[]>([])
   const [matched, setMatched] = useState<number[]>([])
   const [errors, setErrors] = useState(0)
-  const [locked, setLocked] = useState(false)
   const [startedAt] = useState(() => Date.now())
-  const mismatchTimeout = useRef<number | null>(null)
+  const timeout = useRef<number | null>(null)
 
-  useEffect(
-    () => () => {
-      if (mismatchTimeout.current !== null) window.clearTimeout(mismatchTimeout.current)
-    },
-    [],
-  )
+  useEffect(() => () => {
+    if (timeout.current !== null) window.clearTimeout(timeout.current)
+  }, [])
 
   const chooseCard = (index: number) => {
-    if (locked || matched.includes(index) || selected.includes(index)) return
+    if (selected.length === 2 || selected.includes(index) || matched.includes(index)) return
     if (selected.length === 0) {
       setSelected([index])
       return
     }
-
     const first = selected[0]
-    const nextSelection = [first, index]
-    setSelected(nextSelection)
-    if (deck[first] === deck[index]) {
-      const nextMatched = [...matched, ...nextSelection]
-      setMatched(nextMatched)
+    setSelected([first, index])
+    if (deck[first].name === deck[index].name) {
+      const next = [...matched, first, index]
+      setMatched(next)
       setSelected([])
-      if (nextMatched.length === deck.length) {
+      if (next.length === deck.length) {
         onFinish({
           pairs_found: pairTotal,
           pairs_total: pairTotal,
@@ -57,40 +57,39 @@ export const MemoryPairsGame = ({
       }
       return
     }
-
     setErrors((count) => count + 1)
-    setLocked(true)
-    mismatchTimeout.current = window.setTimeout(() => {
-      mismatchTimeout.current = null
-      setSelected([])
-      setLocked(false)
-    }, 700)
+    timeout.current = window.setTimeout(() => setSelected([]), 1500)
   }
 
   return (
-    <section className="space-y-4" aria-label="Jeu des paires de cartes">
-      <p className="text-sm text-text-muted">Retrouvez les cartes qui vont ensemble, à votre rythme.</p>
-      <div className="grid grid-cols-3 gap-3 sm:grid-cols-4" role="group" aria-label="Cartes à associer">
-        {deck.map((symbol, index) => {
-          const revealed = selected.includes(index) || matched.includes(index)
+    <section className="space-y-5" aria-label="Jeu des paires de cartes">
+      <p className="text-2xl text-text">👀 Trouvez les deux images pareilles.</p>
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        {deck.map((card, index) => {
+          const found = matched.includes(index)
+          const revealed = found || selected.includes(index)
           return (
             <button
-              key={`${symbol}-${index}`}
+              key={index}
               type="button"
               onClick={() => chooseCard(index)}
-              disabled={matched.includes(index)}
-              aria-label={`Carte ${index + 1}${revealed ? `, ${symbol}` : ', cachée'}`}
-              className="min-h-20 rounded-xl border-2 border-brand-teal bg-brand-teal-soft p-3 text-lg font-semibold text-brand-teal focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-brand-blue disabled:cursor-default"
+              aria-label={revealed ? card.name : `Carte ${index + 1} cachée`}
+              className={`min-h-44 rounded-3xl border-4 shadow-md transition duration-500 motion-safe:hover:scale-105 ${
+                found ? 'border-green-500 bg-green-100' : revealed ? 'border-brand-blue bg-surface' : 'border-brand-teal bg-brand-teal-soft'
+              }`}
             >
-              {revealed ? symbol : '?'}
+              <span aria-hidden="true" className={`block text-7xl ${revealed ? 'motion-safe:animate-bounce' : ''}`}>
+                {revealed ? card.icon : '❓'}
+              </span>
+              {revealed && <span className="block text-2xl font-bold text-text">{card.name}</span>}
             </button>
           )
         })}
       </div>
-      <p className="text-sm text-text-muted" aria-live="polite">
-        Paires retrouvées : {matched.length / 2} sur {pairTotal}
+      <p className="text-2xl font-semibold text-text" aria-live="polite">
+        ⭐ Paires trouvées : {matched.length / 2} sur {pairTotal}
       </p>
-      <Button variant="secondary" onClick={() => window.history.back()}>
+      <Button variant="secondary" className="min-h-12" onClick={() => window.history.back()}>
         Quitter le jeu
       </Button>
     </section>

@@ -10,6 +10,7 @@ import { useAuth } from '../../contexts/AuthContext'
 import { useDoctorDashboard } from '../../hooks/useDoctorDashboard'
 import { chartColors } from '../../styles/tokens'
 import { formatDate, formatRelative } from '../../lib/format'
+import { DoctorOverview } from '../../components/dashboard/DoctorOverview'
 
 const riskTone = {
   low: 'teal',
@@ -75,7 +76,7 @@ export const DoctorDashboard = () => {
             )
           })}
       </div>
-
+       <DoctorOverview data={data} />
       <div className="grid grid-cols-1 gap-4 2xl:grid-cols-3">
         <Card title="Patients nécessitant une attention" className="2xl:col-span-2" data-testid="doctor-patients">
           {isLoading && <Skeleton className="h-44 w-full" />}

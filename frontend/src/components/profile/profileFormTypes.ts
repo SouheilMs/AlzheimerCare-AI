@@ -12,6 +12,7 @@ export interface ProfileFormValues {
   bio: string
   availability: string
   department: string
+  birth_date: string
 }
 
 export type ProfileFieldErrors = Partial<Record<keyof ProfileFormValues, string>>
