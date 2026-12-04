@@ -1,24 +1,15 @@
-import { CalendarCheck, CalendarPlus, Video } from 'lucide-react'
+import { CalendarCheck, CalendarPlus } from 'lucide-react'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { BookingDialog } from '../../components/appointments/BookingDialog'
 import { JoinConsultationButton } from '../../components/appointments/JoinConsultationButton'
-import { delayStyle } from '../../components/doctor/mri/motion'
 import '../../components/doctor/mri/mri.css'
 import { AppShell } from '../../components/layout/AppShell'
-import { Badge, Button, Card, EmptyState, Skeleton, WidgetError } from '../../components/ui'
+import { Button, Skeleton, WidgetError } from '../../components/ui'
 import { PageHero } from '../../components/ui/PageHero'
 import { useMyAppointments } from '../../hooks/useAppointments'
 import { AppointmentCalendar, type CalendarItem } from '../../components/appointments/AppointmentCalendar'
-const when = (iso: string) =>
-  new Intl.DateTimeFormat('fr-FR', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    hour: '2-digit',
-    minute: '2-digit',
-    timeZone: 'Africa/Tunis',
-  }).format(new Date(iso))
+
 
 export const PatientAppointments = () => {
   const [params, setParams] = useSearchParams()

@@ -1,12 +1,9 @@
 import {
-  Activity,
   Brain,
   CalendarCheck,
-  FileText,
   Gamepad2,
   LayoutDashboard,
   LineChart,
-  Stethoscope,
   Users,
   UserRound,
 } from 'lucide-react'

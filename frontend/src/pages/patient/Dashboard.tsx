@@ -1,6 +1,6 @@
-import { Brain, CalendarClock, ClipboardList, Gamepad2, TrendingUp } from 'lucide-react'
+import { Brain, Gamepad2, TrendingUp } from 'lucide-react'
 import { AppShell } from '../../components/layout/AppShell'
-import { Badge, Button, Card, EmptyState, Skeleton, WidgetError } from '../../components/ui'
+import { Badge, Card, EmptyState, Skeleton, WidgetError } from '../../components/ui'
 import { PageHero } from '../../components/ui/PageHero'
 import { usePatientDashboard } from '../../hooks/usePatientDashboard'
 import { useGameProgress } from '../../hooks/useGameProgress'
